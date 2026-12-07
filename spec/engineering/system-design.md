@@ -1,0 +1,157 @@
+# System design: Tela de Indicações dos Parceiros
+
+## Objetivo
+Define como o código se organiza: as pastas, as camadas, o estado da tela, a montagem de dependências, a navegação, os cenários de debug, as bibliotecas, os testes e os comandos.
+
+## Visão geral
+```mermaid
+flowchart LR
+    J[statements.json] --> DS[ReferralsDataSource]
+    DS --> R[ReferralsRepositoryImpl]
+    R --> UC[Use cases do domínio]
+    UC --> VM[ViewModels]
+    VM --> S[StateFlow de UiState]
+    S --> UI[Composables]
+    UI -- funções do ViewModel --> VM
+```
+
+O fluxo é unidirecional. A UI lê o estado e chama funções do ViewModel. O ViewModel chama os use cases. O domínio não conhece nenhuma camada acima dele.
+
+## Estrutura de pastas
+```
+shared/
+└── src/
+    ├── commonMain/kotlin/<pacote>/
+    │   ├── data/           DTO, mapper, fonte, ReferralsRepositoryImpl, ConsoleAnalyticsTracker
+    │   ├── domain/         modelos, ReferralsRepository, AnalyticsTracker, ReferralCalendar, use cases
+    │   ├── presentation/   ViewModels, UiState, formatadores (interfaces), ShareLauncher (interface), mensagens de compartilhamento
+    │   ├── ui/             telas, componentes, tema e tokens, navegação
+    │   ├── debug/          DebugScenario e a lista de cenários
+    │   └── di/             AppContainer
+    ├── commonMain/composeResources/   files/statements.json, values/strings.xml, drawable/
+    ├── androidMain/        formatadores e ShareLauncher
+    ├── iosMain/            formatadores, ShareLauncher e MainViewController
+    └── commonTest/         testes unitários, de ViewModel e de UI, fakes e fixtures
+androidApp/                 host fino Android, com a MainActivity
+iosApp/                     projeto Xcode, host fino em Swift
+gradle/libs.versions.toml   todas as versões
+```
+
+## Camadas
+| Camada | Tem | Pode depender de | Nunca |
+|---|---|---|---|
+| `domain` | modelos puros, `Money`, enums, filtros, `ReferralCalendar`, interfaces `ReferralsRepository` e `AnalyticsTracker`, use cases | só da stdlib, `kotlinx-datetime` e `kotlinx-coroutines-core` | Compose, Android, iOS, serialização |
+| `data` | `ReferralDto`, `ReferralMapper`, `ReferralsDataSource` e a implementação de recurso, `ReferralsRepositoryImpl`, `ConsoleAnalyticsTracker` | `domain`, serialização, recursos do Compose | `presentation`, `ui` |
+| `presentation` | `ReferralsViewModel`, `ReferralDetailViewModel`, `UiState`, `MoneyFormatter`, `DateFormatter`, `ShareLauncher` | `domain` | Composables, `data` concreto |
+| `ui` | telas `Screen` (stateful) e `Content` (stateless), componentes, tema, `NavHost` | `presentation` | regra de negócio, formatação, relógio |
+
+## Domínio
+- **`ReferralCalendar(clock, timeZone)`** fornece `today()` e `localDate(instant)`. É o único lugar que conhece o relógio e o fuso (RN-03).
+- **Use cases:** classes com `operator fun invoke`.
+
+| Use case | Entrada → saída | Regras |
+|---|---|---|
+| `GetReferralsUseCase` | — → `ReferralsLoad` (lança `ReferralsUnavailableException`) | contrato |
+| `FilterReferralsUseCase` | indicações + `ReferralFilters` → recorte | RN-04 a RN-07 |
+| `GroupReferralsByDayUseCase` | recorte → `List<DayGroup>` | RN-12, RN-13 |
+| `CalculateReferralsSummaryUseCase` | recorte + `StatusFilter` → `ReferralsSummary` | RN-09, RN-10 |
+| `HasReferralTodayUseCase` | indicações → `Boolean` | RN-17 |
+| `GetReferralByIdUseCase` | `id` → `Referral?` | — |
+
+- `PeriodFilter.rangeFor(today)` é a função pura do intervalo (RN-06).
+- `ReferralGuidance.of(status)` é a função pura da fase (RN-18, RN-19).
+
+## Estado da tela (ADR-0002)
+```kotlin
+data class ReferralsUiState(
+    val filters: ReferralFilters = ReferralFilters.Default,
+    val areValuesHidden: Boolean = false,
+    val isDailyMissionVisible: Boolean = false,
+    val content: ReferralsContent = ReferralsContent.Loading,
+)
+
+sealed interface ReferralsContent {
+    data object Loading : ReferralsContent
+    data object Error : ReferralsContent
+    data object Empty : ReferralsContent
+    data object NoResults : ReferralsContent
+    data class Loaded(val summary: SummaryUi, val groups: List<DayGroupUi>) : ReferralsContent
+}
+```
+
+- **`ReferralsViewModel`:**
+  - expõe `val state: StateFlow<ReferralsUiState>`;
+  - tem as funções `retry()`, `selectStatus(StatusFilter)`, `selectPeriod(PeriodFilter)`, `clearFilters()`, `toggleValuesVisibility()` e `shareLink(SharePlacement)`.
+- **Uma lista em memória:** o ViewModel guarda a lista carregada. Cada mudança de filtro chama `FilterReferralsUseCase` uma vez, e o recorte alimenta o resumo e os grupos (RN-11).
+- **Textos prontos:** os modelos `SummaryUi`, `DayGroupUi` e `ReferralItemUi` levam o dinheiro e a data já formatados. Os rótulos fixos (status, canal, períodos) vêm de `strings.xml` na UI, por enum.
+- **`ReferralDetailViewModel(id, valuesHidden)`:** expõe `StateFlow<ReferralDetailUiState>` (`Loading`, `NotFound`, `Loaded`) e a função `resendLink()`. Ele registra `referral_detail_opened` uma vez, quando chega em `Loaded`.
+- **Compartilhamento:** o ViewModel monta a mensagem e chama `ShareLauncher.share(text)`. Ele também registra `referral_link_shared`. Não há canal de efeitos.
+- **Sem rede:** o compartilhamento usa só o `PartnerLink` do `AppContainer` e a folha do sistema. `shareLink(SharePlacement.ERROR_STATE)` funciona mesmo sem nenhuma indicação carregada (RN-22).
+
+## Montagem de dependências
+- `AppContainer` cria tudo à mão: a fonte, o parser, o repositório, o `ReferralCalendar`, os use cases, os formatadores, o `ShareLauncher`, o `AnalyticsTracker` e o `PartnerLink`.
+- Os ViewModels são criados com `viewModel { }` do Lifecycle multiplataforma, a partir do container.
+- O release usa `Clock.System` e `TimeZone.currentSystemDefault()`. Nenhum outro lugar chama o relógio do sistema.
+
+## Navegação
+- O app usa Navigation Compose multiplataforma, com 2 rotas tipadas (`@Serializable`):
+  - `ReferralsRoute`;
+  - `ReferralDetailRoute(id: String, valuesHidden: Boolean)`.
+- A lista fica na pilha enquanto o detalhe está aberto. Por isso, voltar mantém os filtros, o olho e a rolagem.
+
+## Plataforma
+| Interface | Android (`androidMain`) | iOS (`iosMain`) |
+|---|---|---|
+| `MoneyFormatter` | `NumberFormat.getCurrencyInstance(Locale.getDefault())` com a moeda BRL | `NSNumberFormatter` em estilo moeda, com `currencyCode = "BRL"` e o locale atual |
+| `DateFormatter` | `DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)` e data com hora curta | `NSDateFormatter` com `dateStyle` longo e data com hora curta |
+| `ShareLauncher` | `Intent.ACTION_SEND` com chooser | `UIActivityViewController` |
+
+As capacidades nativas entram por interface, e não por `expect`/`actual`. Assim, o `commonTest` usa fakes.
+
+## Cenários de debug
+- `enum class DebugScenario` fica no pacote `debug`. Cada cenário define a fonte e o relógio. O fuso de todos é `America/Sao_Paulo`.
+
+| Cenário | Fonte | Relógio |
+|---|---|---|
+| Padrão | arquivo real | 12/03/2026 12:00 |
+| Sem indicação hoje | arquivo real | 15/06/2026 12:00 |
+| Primeira vez | lista vazia | 12/03/2026 12:00 |
+| Erro e depois sucesso | falha na 1ª leitura | 12/03/2026 12:00 |
+| Carregamento lento | atraso de 2 s | 12/03/2026 12:00 |
+
+- As fontes de cenário são decoradores pequenos de `ReferralsDataSource`. A feature não tem nenhum `if` de cenário.
+- O host informa se é debug. O Android usa a flag de app depurável, e o iOS usa `#if DEBUG` no Swift. No debug, o app abre a lista de cenários, e a seta voltar da Tela de Indicações dos Parceiros retorna a ela. No release, o app abre direto a Tela de Indicações dos Parceiros.
+
+## Bibliotecas
+As versões ficam só em `gradle/libs.versions.toml`.
+- Kotlin Multiplatform e Compose Multiplatform, com Compose Resources.
+- `kotlinx-serialization-json`, `kotlinx-datetime` e `kotlinx-coroutines`.
+- `lifecycle-viewmodel-compose` (AndroidX) e `navigation-compose` (JetBrains), multiplataforma.
+- Testes: `kotlin-test`, `kotlinx-coroutines-test` e `compose.uiTest`, com `ui-test-manifest` no Android.
+
+## Testes (ADR-0004)
+| Nível | O que prova | Onde roda |
+|---|---|---|
+| Domínio | filtro, intervalos, agrupamento, resumo, missão, fase | `commonTest`: JVM e simulador iOS |
+| Dados | mapper, conversão de dinheiro, tolerância do contrato, erro de JSON | `commonTest` |
+| ViewModel | estados, filtros, olho, compartilhamento e eventos, com fakes e relógio fixo | `commonTest` |
+| Formatadores | pt-BR e en-US, com os mesmos casos | `androidHostTest` e `iosTest` |
+| UI | estados, filtros, missão, detalhe e semântica, sobre os `Content` sem estado | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |
+
+## Comandos
+| Ação | Comando |
+|---|---|
+| Build Android de debug | `./gradlew :androidApp:assembleDebug` |
+| Todos os testes de unidade (JVM e iOS) | `./gradlew :shared:allTests` |
+| Testes na JVM do Android | `./gradlew :shared:testAndroidHostTest` |
+| Testes no simulador iOS | `./gradlew :shared:iosSimulatorArm64Test` |
+| Testes de UI no emulador Android | `./gradlew :shared:connectedAndroidDeviceTest` |
+| App iOS | abrir `iosApp/iosApp.xcodeproj` no Xcode e rodar |
+
+## ADRs
+| ADR | Decisão |
+|---|---|
+| [ADR-0001](adrs/ADR-0001-architecture-layers.md) | um módulo compartilhado, com Clean Architecture e MVVM |
+| [ADR-0002](adrs/ADR-0002-screen-state.md) | `StateFlow` com conteúdo selado e funções diretas |
+| [ADR-0003](adrs/ADR-0003-money-time-locale.md) | dinheiro em centavos, relógio e fuso injetados, formatação nativa |
+| [ADR-0004](adrs/ADR-0004-testing-strategy.md) | testes por camada, com fakes, na JVM e no iOS |
