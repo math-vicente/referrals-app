@@ -15,8 +15,13 @@ import androidx.compose.ui.semantics.semantics
 import dev.mathvicente.referrals.ui.theme.ReferralsTheme
 
 /**
- * Um botão de ícone com alvo de 48 × 48 dp (RF-26). O [description] é o que o leitor de tela lê,
- * e o ícone dentro dele é decorativo.
+ * Um botão só de ícone, como a seta, o funil e o olho.
+ * Serve para garantir o alvo de toque mínimo e a leitura certa em todo botão de ícone.
+ * Passe o [description], o [onClick] e o ícone em [content], com `contentDescription = null`.
+ *
+ * Regras:
+ * - O alvo de toque é de 48 × 48 dp (RF-26).
+ * - O [description] é o que o leitor de tela lê, e o ícone dentro dele é decorativo.
  */
 @Composable
 internal fun TouchIconButton(

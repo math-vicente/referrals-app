@@ -16,9 +16,14 @@ import referrals.shared.generated.resources.Res
 import referrals.shared.generated.resources.day_header_today
 
 /**
- * O cabeçalho do grupo do dia (RF-01, RN-13). [dateText] chega formatado pelo formatador nativo; o grupo de
- * hoje começa com "Hoje". A caixa alta é só desenho: o leitor de tela lê o texto original, como heading
- * (RF-22, CA-39).
+ * O cabeçalho do grupo do dia, acima das indicações daquele dia (RF-01, RN-13).
+ * Serve para o parceiro ver em que dia cada indicação foi feita.
+ * Passe o [dateText] e o [isToday] do `DayGroupUi`.
+ *
+ * Regras:
+ * - [dateText] chega formatado pelo formatador nativo.
+ * - O grupo de hoje começa com "Hoje".
+ * - A caixa alta é só desenho: o leitor de tela lê o texto original, como heading (RF-22, CA-39).
  */
 @Composable
 internal fun DayHeader(dateText: String, isToday: Boolean, modifier: Modifier = Modifier) {

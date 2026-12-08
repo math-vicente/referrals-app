@@ -32,9 +32,15 @@ import referrals.shared.generated.resources.Res
 import referrals.shared.generated.resources.loading
 
 /**
- * O Carregando (RF-14): blocos estáticos do resumo e de 3 itens, no tamanho e na posição do conteúdo.
- * Não há animação (UI-001, Movimento). O conjunto é um só nó, que anuncia "Carregando indicações" uma vez;
- * os blocos não são lidos (CA-25).
+ * O estado Carregando da lista (RF-14): blocos cinza no lugar do resumo e dos itens, enquanto a fonte é lida.
+ * Serve para mostrar o formato da tela antes dos dados, sem a tela pular quando eles chegam.
+ * O `ReferralsContent` mostra este skeleton no estado Carregando.
+ *
+ * Regras:
+ * - Os blocos são estáticos: o resumo e 3 itens, no tamanho e na posição do conteúdo.
+ * - Não há animação (UI-001, Movimento).
+ * - O conjunto é um só nó para o leitor de tela. Ele anuncia "Carregando indicações" uma vez, numa live region
+ *   educada (anuncia sem mover o foco). Os blocos não são lidos (CA-25).
  */
 @Composable
 internal fun LoadingSkeleton(modifier: Modifier = Modifier) {
@@ -54,9 +60,13 @@ internal fun LoadingSkeleton(modifier: Modifier = Modifier) {
 }
 
 /**
- * A área branca com o bloco do resumo, nos paddings da área branca da lista. O bloco tem a estrutura do
- * `SummaryCard`: o padding, a linha do rótulo, o espaço e a linha do valor. Cada medida vira pixel em separado,
- * como no cartão real.
+ * O bloco no lugar do resumo, dentro da área branca do topo. O [LoadingSkeleton] chama este bloco primeiro.
+ *
+ * Regras:
+ * - Usa os paddings da área branca da lista.
+ * - O bloco tem a estrutura do `SummaryCard`: o padding, a linha do rótulo, o espaço e a linha do valor.
+ * - Cada medida vira pixel em separado, como no cartão real. Assim, o bloco tem a mesma altura do cartão,
+ *   sem diferença de 1 px.
  */
 @Composable
 internal fun SummarySkeleton() {
@@ -83,7 +93,10 @@ internal fun SummarySkeleton() {
     }
 }
 
-/** O bloco do cabeçalho do dia, na área cinza, nos paddings e na altura da linha do `DayHeader`. */
+/**
+ * O bloco no lugar do cabeçalho do dia, na área cinza da lista.
+ * Usa os paddings e a altura da linha do `DayHeader`, para ocupar o mesmo espaço.
+ */
 @Composable
 internal fun DayHeaderSkeleton() {
     val dimens = ReferralsTheme.dimens
@@ -98,8 +111,12 @@ internal fun DayHeaderSkeleton() {
 }
 
 /**
- * Um item, com o espaço em volta do cartão, na área cinza. As 3 linhas têm a altura das linhas do `ReferralItem`:
- * o nome e o valor, o produto e a tag (com o padding da tag) e o canal.
+ * O bloco no lugar de um item da lista, com o espaço em volta do cartão, na área cinza.
+ * O [LoadingSkeleton] repete este bloco 3 vezes.
+ *
+ * Regras:
+ * - As 3 linhas têm a altura das linhas do `ReferralItem`: o nome e o valor, o produto e a tag (com o padding
+ *   da tag) e o canal.
  */
 @Composable
 internal fun ItemSkeleton() {
@@ -125,7 +142,8 @@ internal fun ItemSkeleton() {
                     Spacer(Modifier.weight(1f))
                     SkeletonBlock(width = 72.dp, height = body)
                 }
-                // O padding vertical da tag, aplicado como no `StatusTag`, para arredondar os pixels igual.
+                // O padding vertical da tag, aplicado como no `StatusTag`, para arredondar os pixels igual: a linha
+                // fica com a mesma altura da linha real.
                 Box(modifier = Modifier.padding(vertical = dimens.space.xs)) {
                     SkeletonBlock(width = 96.dp, height = caption)
                 }
@@ -135,7 +153,10 @@ internal fun ItemSkeleton() {
     }
 }
 
-/** A altura de uma linha de texto em [style], com a fonte e a escala do aparelho. */
+/**
+ * A altura de uma linha de texto em [style], com a fonte e a escala do aparelho.
+ * Os blocos usam esta altura para ter o tamanho do texto real, inclusive com fonte grande.
+ */
 @Composable
 private fun lineHeight(style: TextStyle): Dp {
     val measurer = rememberTextMeasurer()
@@ -145,12 +166,15 @@ private fun lineHeight(style: TextStyle): Dp {
     }
 }
 
-/** Um bloco estático do skeleton, comum às duas telas. Sem [width], ocupa a largura toda. */
+/**
+ * Um bloco cinza estático do skeleton, comum às duas telas.
+ * Passe a [width] e a [height] do texto que o bloco substitui. Sem [width], ocupa a largura toda.
+ */
 @Composable
 internal fun SkeletonBlock(width: Dp?, height: Dp, shape: RoundedCornerShape = RoundedCornerShape(4.dp)) {
     val size = if (width == null) Modifier.fillMaxWidth() else Modifier.width(width)
     Box(modifier = size.height(height).background(ReferralsTheme.colors.skeleton, shape))
 }
 
-/** O skeleton mostra o resumo e 3 itens (RF-14). */
+/** Quantos itens o skeleton mostra: o skeleton mostra o resumo e 3 itens (RF-14). */
 private const val SKELETON_ITEMS = 3

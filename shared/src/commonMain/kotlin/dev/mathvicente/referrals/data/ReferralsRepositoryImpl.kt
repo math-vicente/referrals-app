@@ -11,11 +11,15 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 
 /**
- * Lê a fonte, decodifica, mapeia e guarda a última lista em memória (data-source.md).
- * Uma falha de leitura, ou um JSON que não é uma lista, vira [ReferralsUnavailableException].
- * Um item ruim nunca lança: o [mapper] descarta e conta (RN-21).
- * A decodificação e o mapeamento rodam no [parseDispatcher], que vem do `AppContainer`: fora da thread principal
- * no app, e na mesma thread nos testes.
+ * A implementação de [ReferralsRepository]. Lê a fonte, decodifica, mapeia e guarda a última lista em memória
+ * (data-source.md). Serve à lista e ao detalhe com os mesmos dados. O `AppContainer` cria uma instância e a
+ * passa aos use cases das duas telas.
+ *
+ * Regras:
+ * - Uma falha de leitura, ou um JSON que não é uma lista, vira [ReferralsUnavailableException].
+ * - Um item ruim nunca lança: o [mapper] descarta e conta (RN-21).
+ * - A decodificação e o mapeamento rodam no [parseDispatcher], que vem do `AppContainer`. No app, isso fica
+ *   fora da thread principal. Nos testes, roda na mesma thread.
  */
 internal class ReferralsRepositoryImpl(
     private val dataSource: ReferralsDataSource,
@@ -39,7 +43,14 @@ internal class ReferralsRepositoryImpl(
         return load
     }
 
-    /** Usa a última lista; só relê a fonte se ela estiver vazia. Lança como [getReferrals] se a releitura falhar. */
+    /**
+     * Busca a indicação com este [id], para o detalhe. Devolve `null` se ela não existe.
+     *
+     * Regras:
+     * - Usa a última lista lida, sem ler o arquivo de novo.
+     * - Só relê a fonte se essa lista estiver vazia.
+     * - Se a releitura falhar, lança como [getReferrals].
+     */
     override suspend fun getReferral(id: String): Referral? {
         if (lastReferrals.isEmpty()) getReferrals()
         return lastReferrals.firstOrNull { it.id == id }

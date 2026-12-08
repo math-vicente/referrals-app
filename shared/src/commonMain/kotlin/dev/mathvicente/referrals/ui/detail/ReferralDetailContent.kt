@@ -53,11 +53,16 @@ import referrals.shared.generated.resources.not_found_title
 import referrals.shared.generated.resources.resend_link
 
 /**
- * O detalhe da indicação, sem estado próprio (ADR-0002): é o alvo dos previews e dos testes de UI.
- * Lê o [state] e chama os callbacks; não formata dinheiro nem data (os textos chegam prontos).
+ * O detalhe da indicação, sem estado próprio (ADR-0002). Desenha os 3 estados do detalhe a partir de um
+ * [ReferralDetailUiState] pronto.
+ * Serve de alvo para os previews e os testes de UI, que montam o [state] à mão. No app, a
+ * [ReferralDetailScreen] chama com o estado do ViewModel.
  *
- * [onBack] é a seta da barra e o "Voltar para a lista" do Não encontrado. [onResendLink] é o botão
- * "Reenviar link ao cliente", que só aparece quando a fase tem a ação, isto é, em Pendente (RN-19).
+ * Regras:
+ * - Lê o [state] e chama os callbacks. Não formata dinheiro nem data: os textos chegam prontos.
+ * - [onBack] é a seta da barra e o "Voltar para a lista" do Não encontrado.
+ * - [onResendLink] é o botão "Reenviar link ao cliente". Ele só aparece quando a fase tem a ação, isto é,
+ *   em Pendente (RN-19).
  */
 @Composable
 internal fun ReferralDetailContent(
@@ -97,7 +102,10 @@ internal fun ReferralDetailContent(
     }
 }
 
-/** A anatomia da UI-002, rolável: o botão fica logo abaixo da fase, e não fixo no rodapé. */
+/**
+ * O corpo do detalhe em Com conteúdo, na ordem da anatomia da UI-002: status e valor, as linhas, a fase e o botão.
+ * A coluna rola. Por isso, o botão fica logo abaixo da fase, e não fixo no rodapé.
+ */
 @Composable
 private fun LoadedDetail(detail: ReferralDetailUi, valuesHidden: Boolean, onResendLink: () -> Unit) {
     val colors = ReferralsTheme.colors
@@ -139,8 +147,12 @@ private fun LoadedDetail(detail: ReferralDetailUi, valuesHidden: Boolean, onRese
 }
 
 /**
- * A tag de status e o valor, lidos juntos num só foco: "{status}, {valor}". Com o olho ativo, o valor
- * aparece mascarado e é lido como "valor oculto" (RF-34, RN-16). Com fonte grande, o valor desce.
+ * A linha do topo do detalhe: a tag de status e o valor da indicação.
+ *
+ * Regras:
+ * - O leitor de tela lê os dois juntos, num só foco: "{status}, {valor}".
+ * - Com o olho (Ocultar valores) ativo, o valor aparece mascarado e é lido como "valor oculto" (RF-34, RN-16).
+ * - Com fonte grande, o valor desce para baixo da tag, porque a linha é um `FlowRow`.
  */
 @Composable
 private fun StatusAndAmount(detail: ReferralDetailUi, valuesHidden: Boolean) {

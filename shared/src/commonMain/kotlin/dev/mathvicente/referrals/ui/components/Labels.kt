@@ -52,11 +52,15 @@ import referrals.shared.generated.resources.summary_count_unknown
 import referrals.shared.generated.resources.summary_count_valid
 
 /*
- * Os rótulos fixos de cada enum, lidos do `strings.xml` (system-design, Textos prontos). Os `when` são exaustivos
- * e sem `else`: um valor novo não compila sem o seu texto. Servem à lista e ao detalhe.
+ * Os rótulos fixos de cada enum, lidos do `strings.xml` (system-design, Textos prontos).
+ * Servem para ligar cada valor do domínio ao seu texto, num só lugar, para a lista e para o detalhe.
+ * Cada propriedade devolve um recurso, e não o texto: leia com `stringResource(status.label)` num Composable.
+ *
+ * Regras:
+ * - Os `when` são exaustivos e sem `else`: um valor novo não compila sem o seu texto.
  */
 
-/** O rótulo do status, na tag e nas opções (RN-01, RN-02). */
+/** O rótulo do status, usado na tag e nas opções do filtro (RN-01, RN-02). */
 internal val ReferralStatus.label: StringResource
     get() = when (this) {
         ReferralStatus.VALID -> Res.string.status_valid
@@ -67,14 +71,14 @@ internal val ReferralStatus.label: StringResource
         ReferralStatus.UNKNOWN -> Res.string.status_unknown
     }
 
-/** O rótulo da opção de status: "Todos" ou o rótulo do status (RN-04). */
+/** O rótulo de uma opção do filtro de status: "Todos" ou o rótulo do status escolhido (RN-04). */
 internal val StatusFilter.label: StringResource
     get() = when (this) {
         StatusFilter.All -> Res.string.status_all
         is StatusFilter.Only -> status.label
     }
 
-/** O rótulo da quantidade do resumo, pelo status do resumo (RN-10). */
+/** O rótulo da quantidade no resumo, que muda com o status do resumo, como "Indicações válidas" (RN-10). */
 internal val ReferralStatus.summaryCountLabel: StringResource
     get() = when (this) {
         ReferralStatus.VALID -> Res.string.summary_count_valid
@@ -85,7 +89,7 @@ internal val ReferralStatus.summaryCountLabel: StringResource
         ReferralStatus.UNKNOWN -> Res.string.summary_count_unknown
     }
 
-/** O rótulo do período, no chip e nas opções (RN-05). */
+/** O rótulo do período, usado no chip de período e nas opções do filtro (RN-05). */
 internal val PeriodFilter.label: StringResource
     get() = when (this) {
         PeriodFilter.ALL_TIME -> Res.string.period_all_time
@@ -96,7 +100,7 @@ internal val PeriodFilter.label: StringResource
         PeriodFilter.LAST_180_DAYS -> Res.string.period_last_180_days
     }
 
-/** O período dentro da frase do Sem resultado: "no mês atual" (UI-001). */
+/** O período escrito para caber dentro da frase do Sem resultado, como "no mês atual" (UI-001). */
 internal val PeriodFilter.phrase: StringResource
     get() = when (this) {
         PeriodFilter.ALL_TIME -> Res.string.period_phrase_all_time
@@ -107,7 +111,7 @@ internal val PeriodFilter.phrase: StringResource
         PeriodFilter.LAST_180_DAYS -> Res.string.period_phrase_last_180_days
     }
 
-/** O rótulo do canal (data-source.md). */
+/** O rótulo do canal, a origem da indicação, como "Link de indicação" (data-source.md). */
 internal val ReferralChannel.label: StringResource
     get() = when (this) {
         ReferralChannel.REFERRAL_LINK -> Res.string.channel_referral_link
@@ -116,7 +120,7 @@ internal val ReferralChannel.label: StringResource
         ReferralChannel.UNKNOWN -> Res.string.channel_unknown
     }
 
-/** O nome da forma de pagamento, lido pelo leitor de tela (UI-001). */
+/** O nome da forma de pagamento, como "Boleto" ou "Cartão", lido pelo leitor de tela (UI-001). */
 internal val PaymentMethod.label: StringResource
     get() = when (this) {
         PaymentMethod.BOLETO -> Res.string.payment_boleto
@@ -124,7 +128,10 @@ internal val PaymentMethod.label: StringResource
         PaymentMethod.UNKNOWN -> Res.string.payment_unknown
     }
 
-/** O texto da fase, no bloco "Em que fase está" do detalhe (RN-18). */
+/**
+ * O texto da fase: o que o status significa e o que o parceiro pode fazer.
+ * Aparece no bloco "Em que fase está" do detalhe (RN-18).
+ */
 internal val ReferralGuidance.text: StringResource
     get() = when (this) {
         ReferralGuidance.COMMISSION_CONFIRMED -> Res.string.phase_commission_confirmed
@@ -135,7 +142,7 @@ internal val ReferralGuidance.text: StringResource
         ReferralGuidance.STATUS_UPDATING -> Res.string.phase_status_updating
     }
 
-/** O ícone da forma de pagamento; o desconhecido tem um ícone neutro (data-source.md). */
+/** O ícone da forma de pagamento, no item da lista. O valor desconhecido tem um ícone neutro (data-source.md). */
 internal val PaymentMethod.icon: DrawableResource
     get() = when (this) {
         PaymentMethod.BOLETO -> Res.drawable.ic_boleto

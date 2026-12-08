@@ -24,9 +24,12 @@ import platform.Foundation.currentLocale
 import platform.Foundation.timeZoneForSecondsFromGMT
 
 /**
- * Moeda BRL pelo locale do aparelho, com `NSNumberFormatter` (system-design, Plataforma).
- * Os centavos viram `NSDecimalNumber` com expoente −2, sem ponto flutuante (RN-14).
- * O locale é lido a cada chamada; o teste injeta o locale.
+ * O formatador de dinheiro do iOS: mostra um [Money] em BRL pelo locale do aparelho, com `NSNumberFormatter`
+ * (system-design, Plataforma). O `AppContainer` o recebe da fábrica do iOS, e os ViewModels chamam [format].
+ *
+ * Regras:
+ * - Os centavos viram `NSDecimalNumber` com expoente −2, sem ponto flutuante (RN-14).
+ * - O locale é lido a cada chamada, então uma troca de idioma vale na próxima formatação. O teste injeta o locale.
  */
 internal class IosMoneyFormatter(
     private val localeProvider: () -> NSLocale = { NSLocale.currentLocale },
@@ -46,9 +49,14 @@ internal class IosMoneyFormatter(
 }
 
 /**
- * Datas e horas locais pelo locale do aparelho, com `NSDateFormatter`.
- * A data local vira um `NSDate` por um calendário gregoriano em UTC, e o formatador também usa UTC:
- * o fuso do aparelho nunca entra, porque a entrada já é local (ADR-0003).
+ * O formatador de data do iOS: mostra datas e horas locais pelo locale do aparelho, com `NSDateFormatter`.
+ * Os ViewModels chamam com a data local que veio do `ReferralCalendar`.
+ *
+ * Regras:
+ * - O `NSDateFormatter` só formata um `NSDate`, que é um instante. A data local vira um `NSDate` por um
+ *   calendário gregoriano em UTC.
+ * - O formatador também usa UTC, então a conversão volta à mesma data e hora.
+ * - O fuso do aparelho nunca entra, porque a entrada já é local (ADR-0003).
  */
 internal class IosDateFormatter(
     private val localeProvider: () -> NSLocale = { NSLocale.currentLocale },
@@ -93,7 +101,11 @@ internal class IosDateFormatter(
     private companion object {
         val UTC: NSTimeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
 
-        /** Um ano qualquer, só para levar a hora até o formatador. Em UTC não há horário de verão. */
+        /**
+         * O ano da data montada só para formatar a hora. O `NSDateFormatter` precisa de uma data completa, mas
+         * mostra só a hora, então um ano qualquer serve. Em UTC não há horário de verão: nenhuma hora pula nem
+         * se repete.
+         */
         const val REFERENCE_YEAR = 2001
     }
 }

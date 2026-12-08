@@ -11,8 +11,11 @@ import dev.mathvicente.referrals.presentation.detail.ReferralDetailUiState
 import dev.mathvicente.referrals.ui.theme.ReferralsTheme
 
 /*
- * Os previews montam o estado à mão (ADR-0002). Os textos de dinheiro e de data imitam a saída dos
- * formatadores nativos em pt-BR; aqui não se formata nada.
+ * Os previews do detalhe: cada estado desenhado na IDE, sem rodar o app nem um ViewModel.
+ *
+ * Regras:
+ * - Os previews montam o estado à mão (ADR-0002).
+ * - Os textos de dinheiro e de data imitam a saída dos formatadores nativos em pt-BR. Aqui não se formata nada.
  */
 
 private val previewPending = ReferralDetailUi(

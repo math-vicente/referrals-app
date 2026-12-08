@@ -58,12 +58,17 @@ import referrals.shared.generated.resources.retry
 import referrals.shared.generated.resources.share_my_link
 
 /**
- * A Tela de Indicações dos Parceiros, sem estado próprio (ADR-0002): é o alvo dos previews e dos testes de UI.
- * Lê o [state] e chama os callbacks; não filtra, não agrupa, não soma e não formata (AGENTS.md, Arquitetura).
+ * A Tela de Indicações dos Parceiros, sem estado próprio (ADR-0002). Desenha a tela a partir de um
+ * [ReferralsUiState] pronto.
+ * Serve de alvo para os previews e os testes de UI, que montam o [state] à mão. No app, a [ReferralsScreen]
+ * chama com o estado do ViewModel e liga cada callback a uma função dele.
  *
- * A barra e os filtros ficam fixos no topo. O resumo, a missão e os grupos do dia rolam juntos.
- * [openSheet] é a folha aberta, guardada pela [ReferralsScreen]: o toque numa opção chama o filtro e
- * [onDismissSheet] (RF-09). [listState] é a rolagem da lista, guardada pela [ReferralsScreen] (RF-35).
+ * Regras:
+ * - Lê o [state] e chama os callbacks. Não filtra, não agrupa, não soma e não formata (AGENTS.md, Arquitetura).
+ * - A barra e os filtros ficam fixos no topo. O resumo, a missão e os grupos do dia rolam juntos.
+ * - [openSheet] é a folha aberta, guardada pela [ReferralsScreen]. O toque numa opção chama o filtro e depois
+ *   [onDismissSheet], que fecha a folha (RF-09).
+ * - [listState] é a rolagem da lista, guardada pela [ReferralsScreen] (RF-35).
  */
 @Composable
 internal fun ReferralsContent(
@@ -215,7 +220,7 @@ private fun LoadedList(
     }
 }
 
-/** A área branca do topo (UI-001, Anatomia): o resumo e a missão. */
+/** A área branca do topo, que envolve o resumo e a missão com o fundo e os paddings da UI-001 (UI-001, Anatomia). */
 @Composable
 private fun WhiteArea(content: @Composable () -> Unit) {
     val dimens = ReferralsTheme.dimens
@@ -243,7 +248,10 @@ private fun CenteredMessage(content: @Composable () -> Unit) {
     }
 }
 
-/** A frase do Sem resultado, com os filtros ativos (RF-17, UI-001). */
+/**
+ * A frase do Sem resultado, que diz ao parceiro quais filtros deixaram o recorte vazio (RF-17, UI-001).
+ * Com status Todos, cita só o período. Com um status filtrado, cita o status e o período.
+ */
 @Composable
 private fun noResultsMessage(filters: ReferralFilters): String {
     val period = stringResource(filters.period.phrase)

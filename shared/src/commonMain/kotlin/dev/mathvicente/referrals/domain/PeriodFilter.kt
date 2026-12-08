@@ -5,7 +5,13 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-/** Opções do filtro de período (RN-05). O padrão é [ALL_TIME] (RN-08). */
+/**
+ * As opções do filtro de período (RN-05). O filtro limita o recorte às indicações criadas no período.
+ * Use [rangeFor] com o "hoje" do `ReferralCalendar` para saber as datas do período.
+ *
+ * Regras:
+ * - O padrão é [ALL_TIME] (RN-08).
+ */
 internal enum class PeriodFilter {
     ALL_TIME,
     CURRENT_MONTH,
@@ -15,8 +21,13 @@ internal enum class PeriodFilter {
     LAST_180_DAYS;
 
     /**
-     * Intervalo `[início, fim)` em datas locais, a partir de [today] (RN-06).
-     * Devolve `null` em [ALL_TIME], que não tem limite.
+     * Calcula as datas do período: o intervalo `[início, fim)` em datas locais, a partir de [today] (RN-06).
+     * O `FilterReferralsUseCase` chama com `calendar.today()` e testa a data local de cada indicação.
+     *
+     * Regras:
+     * - Devolve `null` em [ALL_TIME], que não tem limite.
+     * - Os meses vão do dia 1 até o dia 1 do mês seguinte, exclusivo.
+     * - Os últimos N dias contam hoje e terminam amanhã, exclusivo.
      */
     fun rangeFor(today: LocalDate): DateInterval? {
         val firstOfMonth = LocalDate(today.year, today.month, 1)

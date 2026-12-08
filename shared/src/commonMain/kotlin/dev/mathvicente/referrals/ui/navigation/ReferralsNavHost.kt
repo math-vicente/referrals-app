@@ -13,17 +13,22 @@ import dev.mathvicente.referrals.ui.detail.ReferralDetailScreen
 import dev.mathvicente.referrals.ui.referrals.ReferralsScreen
 
 /**
- * A navegação da feature (system-design, Navegação): a lista e o detalhe, com rotas tipadas.
+ * A navegação da feature: a lista e o detalhe, com rotas tipadas (system-design, Navegação).
+ * Liga cada rota à sua tela e cria o ViewModel de cada uma.
+ * Passe as fábricas [referralsViewModel] e [referralDetailViewModel], que vêm do `AppContainer`. Passe em
+ * [onBack] o destino da seta voltar da lista.
  *
- * Cada ViewModel é criado pela sua fábrica, com `viewModel { }` dentro da rota, e fica preso à entrada da
- * pilha. A lista continua na pilha enquanto o detalhe está aberto: voltar mantém os filtros, o olho e a
- * rolagem (RF-35). Cada abertura do detalhe cria um ViewModel novo.
- *
- * A seta e o "Voltar para a lista" voltam até a lista; um toque duplo nunca tira a lista da pilha. O voltar
- * do sistema (Android) e o gesto da borda (iOS) são tratados pelo próprio [NavHost].
- *
- * [onBack] é o destino da seta voltar da lista, dado por quem envolve a feature. Sem destino, a lista é a raiz e
- * não tem seta (UI-001, Anatomia).
+ * Regras:
+ * - Cada ViewModel é criado pela sua fábrica, com `viewModel { }` dentro da rota.
+ * - O ViewModel fica preso à entrada da pilha: vive enquanto a entrada está na pilha e é limpo quando ela sai.
+ * - A lista continua na pilha enquanto o detalhe está aberto. Por isso, voltar mantém os filtros, o olho
+ *   (Ocultar valores) e a rolagem (RF-35).
+ * - Cada abertura do detalhe cria um ViewModel novo.
+ * - A seta e o "Voltar para a lista" voltam até a lista. Um toque duplo nunca tira a lista da pilha, porque
+ *   o retorno para na lista (`popBackStack` sem `inclusive`).
+ * - O voltar do sistema (Android) e o gesto da borda (iOS) são tratados pelo próprio [NavHost].
+ * - [onBack] é o destino da seta voltar da lista, dado por quem envolve a feature. Sem destino, a lista é a
+ *   raiz e não tem seta (UI-001, Anatomia).
  */
 @Composable
 internal fun ReferralsNavHost(

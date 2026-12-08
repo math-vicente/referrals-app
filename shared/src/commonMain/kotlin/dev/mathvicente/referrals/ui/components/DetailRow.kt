@@ -17,9 +17,14 @@ import referrals.shared.generated.resources.Res
 import referrals.shared.generated.resources.a11y_detail_row
 
 /**
- * Uma linha do detalhe (UI-002): o [label] à esquerda e o [value] à direita. Quando os dois não cabem lado a
- * lado, como com a fonte em 200%, o valor desce para baixo do rótulo, e nada é cortado (RF-28).
- * Para o leitor de tela, a linha é um só foco: "{rótulo}, {valor}".
+ * Uma linha de informação do detalhe, como o produto ou o canal (UI-002).
+ * Serve para mostrar um par rótulo e valor.
+ * Passe o [label] e o [value] já prontos: o [label] fica à esquerda, e o [value] à direita.
+ *
+ * Regras:
+ * - Quando os dois não cabem lado a lado, como com a fonte em 200%, o valor desce para baixo do rótulo, e
+ *   nada é cortado (RF-28).
+ * - Para o leitor de tela, a linha é um só foco: "{rótulo}, {valor}".
  */
 @Composable
 internal fun DetailRow(label: String, value: String, modifier: Modifier = Modifier) {

@@ -25,18 +25,28 @@ import dev.mathvicente.referrals.ui.theme.ReferralsTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-/** O desenho de uma [StateMessage]: um ícone tingido ou uma ilustração com as próprias cores. Os dois são decorativos. */
+/**
+ * O desenho no topo de uma [StateMessage]: um ícone tingido ou uma ilustração com as próprias cores.
+ * Os dois são decorativos: o leitor de tela não lê o desenho.
+ */
 internal sealed interface StateArt {
     data class Icon(val resource: DrawableResource) : StateArt
     data class Illustration(val resource: DrawableResource) : StateArt
 }
 
-/** Um botão de uma [StateMessage]. */
+/** Um botão de uma [StateMessage]: o [label] do botão e a ação [onClick] do toque. */
 internal data class StateAction(val label: String, val onClick: () -> Unit)
 
 /**
- * A mensagem centralizada de um estado (UI-001, UI-002): o desenho, o título como heading e live region
- * educada, o texto, o botão principal e o secundário opcional. Os botões têm pelo menos 48 dp (RF-26).
+ * A mensagem centralizada de um estado sem lista, como Erro, Sem indicações, Sem resultado e Não encontrado
+ * (UI-001, UI-002).
+ * Serve para explicar o estado ao parceiro e oferecer a próxima ação.
+ * Passe o desenho em [art], o [title], o [body] opcional, o botão [primary] e o [secondary] opcional.
+ *
+ * Regras:
+ * - A ordem é: o desenho, o título, o texto, o botão principal e o secundário opcional.
+ * - O título é heading e live region educada: o leitor anuncia o título sem mover o foco.
+ * - Os botões têm pelo menos 48 dp (RF-26).
  */
 @Composable
 internal fun StateMessage(

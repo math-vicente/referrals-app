@@ -22,9 +22,13 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 
 /**
- * Cada cenário abre no estado certo (plan.md, passo 7): o `ReferralsViewModel` real, com o repositório real, a
- * fonte do cenário sobre uma fonte falsa e o calendário do cenário. A fonte falsa tem uma indicação de 12/03/2026,
- * às 11:42 em São Paulo. O arquivo real não é lido aqui; os números dele ficam no verification.md.
+ * Prova que cada cenário de debug abre a lista no estado certo (plan.md, passo 7).
+ *
+ * Como o teste monta a tela:
+ * - O `ReferralsViewModel` é real, com o repositório real.
+ * - A fonte do cenário envolve uma fonte falsa, e o calendário é o do cenário.
+ * - A fonte falsa tem uma indicação de 12/03/2026, às 11:42 em São Paulo.
+ * - O arquivo real não é lido aqui. Os números dele ficam no verification.md.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DebugScenarioStatesTest {

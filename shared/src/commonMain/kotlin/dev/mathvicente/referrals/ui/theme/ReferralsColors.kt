@@ -4,8 +4,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Os tokens de cor da UI-001, só em tema claro. Os valores são provisórios até o layout de referência
- * entrar no repositório. Cada par de texto foi conferido por contraste: texto ≥ 4,5:1, bordas e ícones ≥ 3:1 (RF-26).
+ * Os tokens de cor da UI-001, só em tema claro. São as únicas cores das duas telas.
+ * Leia por `ReferralsTheme.colors` dentro de [ReferralsTheme]. Não use uma cor fixa no componente.
+ *
+ * Regras:
+ * - Os valores são provisórios até o layout de referência entrar no repositório.
+ * - Cada par de texto foi conferido por contraste: texto ≥ 4,5:1, bordas e ícones ≥ 3:1 (RF-26).
+ *   O número no KDoc de cada cor é esse contraste.
  */
 @Immutable
 internal data class ReferralsColors(
@@ -30,7 +35,10 @@ internal data class ReferralsColors(
     val status: StatusColors = StatusColors(),
 )
 
-/** As cores de cada tag de status: fundo e texto. O texto tem ≥ 4,5:1 com o fundo da tag. */
+/**
+ * As cores de cada tag de status: fundo e texto. Leia por `ReferralsTheme.colors.status`.
+ * O texto tem ≥ 4,5:1 com o fundo da tag. O número no KDoc de cada par é esse contraste.
+ */
 @Immutable
 internal data class StatusColors(
     /** Verde: 6,2:1. */

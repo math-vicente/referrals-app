@@ -26,12 +26,15 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
-/** O link fictício do parceiro (RN-20). */
+/** O link fictício do parceiro (RN-20). Os testes conferem que ele aparece na mensagem compartilhada. */
 internal val PARTNER_LINK = PartnerLink("https://example.com/indique/parceiro-demo")
 
 /**
- * Roda um teste de ViewModel com o Main trocado por um [StandardTestDispatcher] (ADR-0004).
- * O `viewModelScope` usa o mesmo relógio virtual do teste: nada roda antes de `advanceUntilIdle()`.
+ * Roda um teste de ViewModel com o Main trocado por um [StandardTestDispatcher] (ADR-0004). Use no lugar
+ * de `runTest` em todo teste de ViewModel. No fim, o Main volta ao original.
+ *
+ * Regras:
+ * - O `viewModelScope` usa o mesmo relógio virtual do teste: nada roda antes de `advanceUntilIdle()`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun viewModelTest(block: suspend TestScope.() -> Unit): TestResult {
@@ -44,11 +47,14 @@ internal fun viewModelTest(block: suspend TestScope.() -> Unit): TestResult {
     }
 }
 
-/** Um repositório falso com estas indicações e [discarded] itens descartados. */
+/** Um repositório falso com estas indicações e [discarded] itens descartados. Atalho para o [FakeReferralsRepository]. */
 internal fun repositoryOf(vararg referrals: Referral, discarded: Int = 0): FakeReferralsRepository =
     FakeReferralsRepository(ReferralsLoad(referrals.toList(), discarded))
 
-/** O ViewModel da lista com os use cases reais do domínio, fakes nativos e relógio fixo em São Paulo. */
+/**
+ * O ViewModel da lista, pronto para teste. Usa os use cases reais do domínio, fakes nativos e relógio fixo
+ * em São Paulo. Passe o [repository] e, se o teste precisar conferir, o [share] e o [analytics].
+ */
 internal fun referralsViewModel(
     repository: ReferralsRepository,
     calendar: ReferralCalendar = calendarAt(),
@@ -68,7 +74,10 @@ internal fun referralsViewModel(
     analytics = analytics,
 )
 
-/** O ViewModel do detalhe com o use case real, fakes nativos e relógio fixo em São Paulo. */
+/**
+ * O ViewModel do detalhe da indicação [id], pronto para teste. Usa o use case real, fakes nativos e relógio
+ * fixo em São Paulo. Passe o [repository] e, se o teste precisar conferir, o [share] e o [analytics].
+ */
 internal fun detailViewModel(
     id: String,
     repository: ReferralsRepository,

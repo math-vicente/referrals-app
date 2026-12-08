@@ -40,12 +40,17 @@ import referrals.shared.generated.resources.ic_chevron_right
 import referrals.shared.generated.resources.name_missing
 
 /**
- * Um item da lista (RF-02): o ícone da forma de pagamento, o nome, o produto, o canal, o valor, a tag de status
- * e a seta. Sem produto, a linha do produto some, e a tag fica no lugar.
+ * Um item da lista: o cartão de uma indicação dentro do grupo do dia (RF-02).
+ * Serve para o parceiro ver a indicação de relance e abrir o detalhe.
+ * O `ReferralsContent` passa o [item] do estado, o [hidden] do olho (Ocultar valores) e o [onClick], que abre o
+ * detalhe.
  *
- * Para o leitor de tela, o item é um só foco, lido como frase: "{nome}, {status}, {valor}, {produto}, {canal},
- * {forma de pagamento}", com a ação "ver detalhes" (RF-21, CA-38). Com fonte grande, o valor e a tag descem
- * para baixo do nome quando não cabem (RF-28).
+ * Regras:
+ * - Mostra o ícone da forma de pagamento, o nome, o produto, o canal, o valor, a tag de status e a seta.
+ * - Sem produto, a linha do produto some, e a tag fica no lugar.
+ * - Para o leitor de tela, o item é um só foco, lido como frase: "{nome}, {status}, {valor}, {produto}, {canal},
+ *   {forma de pagamento}", com a ação "ver detalhes" (RF-21, CA-38).
+ * - Com fonte grande, o valor e a tag descem para baixo do nome quando não cabem (RF-28).
  */
 @Composable
 internal fun ReferralItem(item: ReferralItemUi, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {

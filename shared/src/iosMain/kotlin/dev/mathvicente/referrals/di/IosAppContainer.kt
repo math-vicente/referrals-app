@@ -7,8 +7,8 @@ import dev.mathvicente.referrals.platform.IosMoneyFormatter
 import dev.mathvicente.referrals.platform.IosShareLauncher
 
 /**
- * O [AppContainer] do release no iOS, com as implementações nativas, o arquivo real e o relógio do sistema
- * (system-design, Montagem de dependências).
+ * Cria o [AppContainer] do release no iOS, com as implementações nativas, o arquivo real e o relógio do sistema
+ * (system-design, Montagem de dependências). O `MainViewController` chama uma vez, no release.
  */
 internal fun iosAppContainer(): AppContainer = AppContainer(
     moneyFormatter = IosMoneyFormatter(),
@@ -17,7 +17,10 @@ internal fun iosAppContainer(): AppContainer = AppContainer(
     analyticsPlatform = AnalyticsPlatform.IOS,
 )
 
-/** O [AppContainer] de uma entrada no [scenario] de debug: a fonte, o relógio e o fuso vêm do cenário. */
+/**
+ * Cria o [AppContainer] de uma entrada no [scenario] de debug: a fonte, o relógio e o fuso vêm do cenário.
+ * O `DebugApp` chama a cada entrada num cenário.
+ */
 internal fun iosAppContainer(scenario: DebugScenario): AppContainer = AppContainer(
     moneyFormatter = IosMoneyFormatter(),
     dateFormatter = IosDateFormatter(),

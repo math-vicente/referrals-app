@@ -4,9 +4,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Um item do `statements.json`, como veio (data-source.md). Todos os campos são opcionais:
- * o [ReferralMapper] decide entre descartar o item e aplicar o padrão.
- * [amount] fica como [JsonPrimitive] para que os centavos saiam do texto original, sem ponto flutuante (RN-14).
+ * Um item do `statements.json`, como veio do arquivo (data-source.md). É o formato de transporte, antes da
+ * validação. O repositório decodifica cada item da lista para este tipo e o passa ao [ReferralMapper].
+ *
+ * Regras:
+ * - Todos os campos são opcionais. O [ReferralMapper] decide entre descartar o item e aplicar o padrão.
+ * - [amount] fica como [JsonPrimitive] para que os centavos saiam do texto original, sem ponto flutuante (RN-14).
  */
 @Serializable
 internal data class ReferralDto(

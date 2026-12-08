@@ -7,7 +7,12 @@ import dev.mathvicente.referrals.domain.StatusFilter
 
 /**
  * Calcula o recorte: as indicações que passam no filtro de status **e** no de período (RN-04 a RN-07).
- * O período usa as datas locais de [calendar] (RN-03). A ordem da entrada é mantida.
+ * O `ReferralsViewModel` chama com a lista inteira e os filtros atuais. O resumo e os grupos do dia saem
+ * deste mesmo recorte.
+ *
+ * Regras:
+ * - O período usa as datas locais de [calendar] (RN-03).
+ * - A ordem da entrada é mantida.
  */
 internal class FilterReferralsUseCase(private val calendar: ReferralCalendar) {
 

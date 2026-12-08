@@ -7,8 +7,13 @@ import dev.mathvicente.referrals.domain.ReferralsSummary
 import dev.mathvicente.referrals.domain.StatusFilter
 
 /**
- * O resumo do recorte (RN-09, RN-10): com [StatusFilter.All], o status do resumo é
- * [ReferralStatus.VALID]; com um status filtrado, é esse status. A soma é em centavos (RN-14).
+ * Calcula o resumo do recorte (RN-09, RN-10): a quantidade e o valor total do status do resumo.
+ * O `ReferralsViewModel` chama com o recorte e o filtro de status, a cada mudança de filtro.
+ *
+ * Regras:
+ * - Com [StatusFilter.All], o status do resumo é [ReferralStatus.VALID].
+ * - Com um status filtrado, o status do resumo é esse status.
+ * - A soma é em centavos (RN-14).
  */
 internal class CalculateReferralsSummaryUseCase {
 

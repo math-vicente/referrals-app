@@ -1,6 +1,11 @@
 package dev.mathvicente.referrals.domain
 
-/** Canal da indicação. Um valor fora do contrato vira [UNKNOWN], "Outro canal" (data-source.md). */
+/**
+ * O canal: a origem da indicação. A lista e o detalhe mostram o rótulo do canal.
+ *
+ * Regras:
+ * - Um valor fora do contrato vira [UNKNOWN], mostrado como "Outro canal" (data-source.md).
+ */
 internal enum class ReferralChannel {
     REFERRAL_LINK,
     READY_DELIVERY,

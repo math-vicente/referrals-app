@@ -3,10 +3,14 @@ package dev.mathvicente.referrals.domain
 import kotlin.time.Instant
 
 /**
- * Uma indicação do parceiro, já validada pelo contrato da data-source.md.
- * [name] é `null` quando o nome veio ausente ou em branco; a UI mostra "Nome não informado".
- * [product] é `null` quando o produto veio ausente ou em branco; a linha do produto some.
- * [createdAt] é um instante em UTC; a data local vem só de [ReferralCalendar] (RN-03).
+ * Uma indicação: um cliente indicado pelo parceiro, com valor e status. É o modelo central do domínio.
+ * O `ReferralMapper` cria a indicação a partir do JSON, já validada pelo contrato da data-source.md.
+ * Os use cases filtram, agrupam e somam a lista de indicações.
+ *
+ * Regras:
+ * - [name] é `null` quando o nome veio ausente ou em branco. A UI mostra "Nome não informado".
+ * - [product] é `null` quando o produto veio ausente ou em branco. A linha do produto some.
+ * - [createdAt] é um instante em UTC. A data local vem só de [ReferralCalendar] (RN-03).
  */
 internal data class Referral(
     val id: String,

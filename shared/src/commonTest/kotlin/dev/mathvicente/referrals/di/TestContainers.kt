@@ -15,11 +15,19 @@ import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
 /*
- * Containers reais para os testes de integração da raiz do app (system-design, Testes): o `AppContainer`
- * verdadeiro, com os formatadores e o compartilhamento falsos e uma fonte falsa no lugar do arquivo.
+ * Containers reais para os testes de integração da raiz do app (system-design, Testes). Servem para testar o
+ * app montado como no release, sem depender do aparelho nem do arquivo real.
+ *
+ * Regras:
+ * - Usam o `AppContainer` verdadeiro.
+ * - Os formatadores e o compartilhamento são falsos.
+ * - Uma fonte falsa fica no lugar do arquivo.
  */
 
-/** O container do release, com a [source] falsa e o relógio fixo em 12/03/2026, em São Paulo. */
+/**
+ * O container do release, com a [source] falsa. Por padrão, o relógio fica fixo em 12/03/2026 ao meio-dia,
+ * em São Paulo. Passe outro [clock] ou [timeZone] para testar outro "hoje".
+ */
 internal fun testAppContainer(
     source: ReferralsDataSource,
     clock: Clock = FixedClock(Instant.parse(TODAY_NOON)),
@@ -35,6 +43,9 @@ internal fun testAppContainer(
     parseDispatcher = InlineDispatcher,
 )
 
-/** O container de uma entrada no [scenario], como o das fábricas dos hosts, com a fonte do cenário sobre a [base] falsa. */
+/**
+ * O container de uma entrada no [scenario], como o das fábricas dos hosts. A fonte do cenário envolve a [base]
+ * falsa, e o relógio e o fuso são os do cenário.
+ */
 internal fun scenarioTestContainer(scenario: DebugScenario, base: ReferralsDataSource): AppContainer =
     testAppContainer(source = scenario.dataSource(base), clock = scenario.clock, timeZone = scenario.timeZone)

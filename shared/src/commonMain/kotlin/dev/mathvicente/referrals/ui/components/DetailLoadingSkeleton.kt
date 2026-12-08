@@ -21,8 +21,15 @@ import referrals.shared.generated.resources.Res
 import referrals.shared.generated.resources.detail_loading
 
 /**
- * O Carregando do detalhe (UI-002): blocos estáticos da tag, do valor e de 4 linhas, na posição do conteúdo.
- * Não há animação. O conjunto é um só nó, que anuncia "Carregando indicação" uma vez; os blocos não são lidos.
+ * O estado Carregando do detalhe (UI-002): blocos cinza no lugar do conteúdo, enquanto a indicação é buscada.
+ * Serve para mostrar o formato da tela antes dos dados, sem a tela pular quando eles chegam.
+ * O `ReferralDetailContent` mostra este skeleton no estado Carregando.
+ *
+ * Regras:
+ * - Os blocos são estáticos: a tag, o valor e 4 linhas, na posição do conteúdo.
+ * - Não há animação.
+ * - O conjunto é um só nó para o leitor de tela. Ele anuncia "Carregando indicação" uma vez, numa live region
+ *   educada (anuncia sem mover o foco). Os blocos não são lidos.
  */
 @Composable
 internal fun DetailLoadingSkeleton(modifier: Modifier = Modifier) {

@@ -7,7 +7,8 @@ struct ComposeView: UIViewControllerRepresentable {
         MainViewControllerKt.MainViewController(isDebug: ComposeView.isDebug)
     }
 
-    /// No debug, o app abre a lista de cenários; no release, a Tela de Indicações dos Parceiros.
+    /// Diz ao Kotlin se o build é de debug, pelo `#if DEBUG`.
+    /// No debug, o app abre a lista de cenários. No release, abre a Tela de Indicações dos Parceiros.
     #if DEBUG
     private static let isDebug = true
     #else

@@ -131,7 +131,10 @@ class ReferralsRepositoryImplTest {
         assertEquals(1, source.reads)
     }
 
-    /** data-source.md, Fonte: cada chamada de leitura relê o arquivo ("Tentar novamente"), e uma falha não apaga a última lista. */
+    /**
+     * data-source.md, Fonte: cada chamada de [ReferralsRepositoryImpl.getReferrals] relê o arquivo, como o
+     * "Tentar novamente" pede. Uma falha nessa releitura não apaga a última lista: o detalhe ainda acha a indicação.
+     */
     @Test
     fun givenRetry_whenGettingReferralsAgain_thenRereadsSource() = runTest {
         val source = FakeReferralsDataSource(listJson(itemJson()))

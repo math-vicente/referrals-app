@@ -30,11 +30,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A navegação entre a lista e o detalhe (REQ-005, system-design, Navegação), sobre o [ReferralsNavHost].
+ * Prova a navegação entre a lista e o detalhe (REQ-005, system-design, Navegação), sobre o [ReferralsNavHost].
  *
- * Teste de integração (ADR-0004, system-design, Testes): aqui os ViewModels são reais, montados pelas fixtures com fakes,
- * use cases reais e relógio fixo, sem o `AppContainer`. O que se prova é o escopo do ViewModel na entrada da
- * pilha, que um estado montado à mão fora do `NavHost` não provaria.
+ * É um teste de integração (ADR-0004, system-design, Testes):
+ * - Os ViewModels são reais, montados pelas fixtures com fakes, use cases reais e relógio fixo, sem o `AppContainer`.
+ * - O que se prova é o escopo do ViewModel na entrada da pilha: quando ele é criado e quando é mantido.
+ *   Um estado montado à mão fora do `NavHost` não provaria isso.
  */
 @OptIn(ExperimentalTestApi::class)
 class ReferralsNavigationTest {

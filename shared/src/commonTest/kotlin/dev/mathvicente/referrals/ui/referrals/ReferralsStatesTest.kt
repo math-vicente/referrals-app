@@ -71,10 +71,11 @@ class ReferralsStatesTest {
     }
 
     /**
-     * CA-25 (RF-14, UI-001 Estados): o skeleton tem o tamanho e a posição do conteúdo. Com a fonte em 100%, a área
-     * branca do resumo, o cabeçalho do dia e cada um dos 3 itens ocupam o mesmo lugar no Carregando e no Com
-     * conteúdo: nada se move quando o conteúdo chega. Os blocos do skeleton não têm semântica (são lidos como um só
-     * nó), por isso as peças são medidas à parte e somadas a partir do topo do skeleton.
+     * CA-25 (RF-14, UI-001 Estados): o skeleton tem o tamanho e a posição do conteúdo.
+     * - Com a fonte em 100%, a área branca do resumo, o cabeçalho do dia e cada um dos 3 itens ocupam o mesmo
+     *   lugar no Carregando e no Com conteúdo. Assim, nada se move quando o conteúdo chega.
+     * - Os blocos do skeleton não têm semântica (são lidos como um só nó). Por isso, as peças são medidas à parte
+     *   e somadas a partir do topo do skeleton.
      */
     @Test
     fun givenLoadingSkeletonAndLoadedList_whenContentArrives_thenBlocksKeepSizeAndPosition() = runComposeUiTest {

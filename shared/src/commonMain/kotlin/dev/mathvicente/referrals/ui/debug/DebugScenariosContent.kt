@@ -40,9 +40,14 @@ import referrals.shared.generated.resources.debug_scenarios_title
 import referrals.shared.generated.resources.ic_chevron_right
 
 /**
- * A lista de cenários, só no debug (UI-001, Lista de cenários). Não tem estado: mostra os cenários na ordem da
- * tabela e avisa o toque por [onSelect]. A barra não tem seta, porque a lista é a raiz do debug.
- * Rola na vertical: com a fonte em 200%, os textos quebram linha e nada é cortado (RF-28).
+ * A lista de cenários, só no debug (UI-001, Lista de cenários). É a primeira tela do app de debug: dela, o
+ * parceiro de teste escolhe em qual cenário abrir a feature.
+ * O `DebugApp` chama e passa em [onSelect] a navegação para o cenário tocado.
+ *
+ * Regras:
+ * - Não tem estado: mostra os cenários na ordem da tabela e avisa o toque por [onSelect].
+ * - A barra não tem seta, porque a lista é a raiz do debug.
+ * - Rola na vertical: com a fonte em 200%, os textos quebram linha e nada é cortado (RF-28).
  */
 @Composable
 internal fun DebugScenariosContent(onSelect: (DebugScenario) -> Unit, modifier: Modifier = Modifier) {
@@ -70,7 +75,12 @@ internal fun DebugScenariosContent(onSelect: (DebugScenario) -> Unit, modifier: 
     }
 }
 
-/** Uma linha: o nome e a descrição. Para o leitor de tela, é um só foco, "{nome}. {descrição}", com papel de botão (RF-21, RF-26). */
+/**
+ * Uma linha da lista de cenários: o nome e a descrição do [scenario]. O toque chama [onClick].
+ *
+ * Regras:
+ * - Para o leitor de tela, a linha é um só foco, lido como "{nome}. {descrição}", com papel de botão (RF-21, RF-26).
+ */
 @Composable
 private fun ScenarioRow(scenario: DebugScenario, onClick: () -> Unit) {
     val name = stringResource(scenario.label)

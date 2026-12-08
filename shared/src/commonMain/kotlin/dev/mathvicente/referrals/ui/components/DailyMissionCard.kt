@@ -30,8 +30,17 @@ import referrals.shared.generated.resources.mission_title
 import referrals.shared.generated.resources.share_my_link
 
 /**
- * A missão do dia (RF-05, RN-17): abaixo do resumo, fora da lista. O título é heading, e o botão tem foco
- * próprio e alvo de 48 dp. O toque compartilha o link do parceiro (RN-20).
+ * O cartão da missão do dia: convida o parceiro a compartilhar o link quando ainda não há indicação hoje
+ * (RF-05, RN-17).
+ * Serve para levar o parceiro a indicar no dia.
+ * O `ReferralsContent` mostra o cartão quando `isDailyMissionVisible` é verdadeiro e passa [onShare], que
+ * chama o compartilhamento do ViewModel.
+ *
+ * Regras:
+ * - Fica abaixo do resumo, fora da lista.
+ * - O título é heading.
+ * - O botão tem foco próprio e alvo de 48 dp.
+ * - O toque compartilha o link do parceiro (RN-20).
  */
 @Composable
 internal fun DailyMissionCard(onShare: () -> Unit, modifier: Modifier = Modifier) {

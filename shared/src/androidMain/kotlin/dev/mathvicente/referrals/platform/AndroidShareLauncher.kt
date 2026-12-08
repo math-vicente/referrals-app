@@ -5,8 +5,12 @@ import android.content.Intent
 import dev.mathvicente.referrals.presentation.share.ShareLauncher
 
 /**
- * Abre a folha de compartilhamento do Android, com `ACTION_SEND` e chooser (system-design, Plataforma).
- * Recebe o `applicationContext`, e não uma `Activity`; por isso usa `FLAG_ACTIVITY_NEW_TASK`.
+ * O compartilhamento do Android: abre a folha de compartilhamento, com `ACTION_SEND` e chooser
+ * (system-design, Plataforma). Os ViewModels chamam [share] com o texto da mensagem.
+ *
+ * Regras:
+ * - Recebe o `applicationContext`, e não uma `Activity`. Por isso usa `FLAG_ACTIVITY_NEW_TASK`: o Android exige
+ *   essa flag para abrir uma tela fora de uma `Activity`.
  */
 internal class AndroidShareLauncher(private val context: Context) : ShareLauncher {
 

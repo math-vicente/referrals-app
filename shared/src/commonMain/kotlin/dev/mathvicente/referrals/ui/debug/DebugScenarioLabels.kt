@@ -15,11 +15,16 @@ import referrals.shared.generated.resources.debug_scenario_slow_loading
 import referrals.shared.generated.resources.debug_scenario_slow_loading_description
 
 /*
- * Os textos de cada cenário, lidos do `strings.xml` (UI-001, Lista de cenários). Os `when` são exaustivos e sem
- * `else`: um cenário novo não compila sem os seus textos. Só a lista de cenários usa estes rótulos.
+ * Os textos de cada cenário de debug, lidos do `strings.xml` (UI-001, Lista de cenários). Dão o nome e a
+ * descrição de cada linha da lista de cenários.
+ * Leia com `stringResource(scenario.label)` e `stringResource(scenario.description)`.
+ *
+ * Regras:
+ * - Os `when` são exaustivos e sem `else`: um cenário novo não compila sem os seus textos.
+ * - Só a lista de cenários usa estes rótulos.
  */
 
-/** O nome do cenário, como na tabela do system-design. */
+/** O nome do cenário, como na tabela do system-design. É o título da linha na lista de cenários. */
 internal val DebugScenario.label: StringResource
     get() = when (this) {
         DebugScenario.DEFAULT -> Res.string.debug_scenario_default
@@ -29,7 +34,10 @@ internal val DebugScenario.label: StringResource
         DebugScenario.SLOW_LOADING -> Res.string.debug_scenario_slow_loading
     }
 
-/** O que o cenário faz e qual é o "hoje" dele. A data é texto fixo e repete o relógio do cenário. */
+/**
+ * A descrição do cenário: o que ele faz e qual é o "hoje" dele. Aparece abaixo do nome, na lista de cenários.
+ * A data é texto fixo e repete o relógio do cenário. Se o relógio mudar, mude também este texto.
+ */
 internal val DebugScenario.description: StringResource
     get() = when (this) {
         DebugScenario.DEFAULT -> Res.string.debug_scenario_default_description

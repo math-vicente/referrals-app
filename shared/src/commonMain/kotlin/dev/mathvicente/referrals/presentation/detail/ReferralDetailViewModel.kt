@@ -22,8 +22,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * O ViewModel do detalhe da indicação [id] (REQ-005). [valuesHidden] é o olho da lista (RF-34).
- * Registra `referral_detail_opened` uma vez, quando chega em Com conteúdo (CA-56).
+ * O ViewModel do detalhe da indicação [id] (REQ-005).
+ * Serve para buscar a indicação, formatar os textos do detalhe e tratar o reenvio do link ao cliente.
+ * O `AppContainer` cria um ViewModel novo a cada abertura do detalhe. A `ReferralDetailScreen` coleta o
+ * [state] e chama [resendLink] no toque do botão.
+ *
+ * Regras:
+ * - [valuesHidden] é o olho (Ocultar valores) da lista: o detalhe abre com a mesma escolha (RF-34).
+ * - Registra `referral_detail_opened` uma vez, quando chega em Com conteúdo (CA-56).
  */
 internal class ReferralDetailViewModel(
     private val id: String,
@@ -43,7 +49,7 @@ internal class ReferralDetailViewModel(
 
     init {
         viewModelScope.launch {
-            // Uma releitura que falha também vira Não encontrado: a UI-002 não tem estado de Erro (REQ-005).
+            // Uma releitura que falha também vira Não encontrado, porque a UI-002 não tem estado de Erro (REQ-005).
             val referral = try {
                 getReferralById(id)
             } catch (_: ReferralsUnavailableException) {
@@ -58,7 +64,16 @@ internal class ReferralDetailViewModel(
         }
     }
 
-    /** "Reenviar link ao cliente": só existe quando a fase tem a ação, isto é, em Pendente (RN-19). */
+    /**
+     * A ação do botão "Reenviar link ao cliente".
+     * Abre a folha de compartilhamento com a mensagem ao cliente, com o primeiro nome dele e o link do parceiro.
+     * A UI chama esta função no toque do botão.
+     *
+     * Regras:
+     * - O botão só existe quando a fase tem a ação, isto é, em Pendente (RN-19).
+     *   Fora disso, a função não faz nada.
+     * - Registra `referral_link_shared` com o lugar `DETAIL` antes de abrir a folha.
+     */
     fun resendLink() {
         val loaded = _state.value as? ReferralDetailUiState.Loaded ?: return
         if (!loaded.detail.guidance.hasResendAction) return

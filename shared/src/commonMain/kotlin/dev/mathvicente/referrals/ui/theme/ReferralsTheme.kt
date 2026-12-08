@@ -12,7 +12,14 @@ private val LocalReferralsColors = staticCompositionLocalOf { ReferralsColors() 
 private val LocalReferralsDimens = staticCompositionLocalOf { ReferralsDimens() }
 private val LocalReferralsTypography = staticCompositionLocalOf { ReferralsTypography() }
 
-/** O tema das duas telas: só claro (UI-001, Fora de escopo). Os componentes do Material leem os mesmos tokens. */
+/**
+ * O tema das duas telas. Entrega as cores, as medidas e a tipografia da UI-001 a todo o conteúdo.
+ * Envolva a raiz com ele, como fazem o `App`, o `DebugApp`, os previews e os testes de UI.
+ *
+ * Regras:
+ * - Só claro (UI-001, Fora de escopo).
+ * - Os componentes do Material leem os mesmos tokens, porque o `MaterialTheme` recebe as mesmas cores e estilos.
+ */
 @Composable
 internal fun ReferralsTheme(content: @Composable () -> Unit) {
     val colors = ReferralsColors()
@@ -52,7 +59,10 @@ internal fun ReferralsTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** O acesso aos tokens da UI-001 dentro de [ReferralsTheme]. */
+/**
+ * O acesso aos tokens da UI-001 dentro de [ReferralsTheme]. Use `ReferralsTheme.colors`,
+ * `ReferralsTheme.dimens` e `ReferralsTheme.type` num Composable.
+ */
 internal object ReferralsTheme {
     val colors: ReferralsColors
         @Composable @ReadOnlyComposable get() = LocalReferralsColors.current

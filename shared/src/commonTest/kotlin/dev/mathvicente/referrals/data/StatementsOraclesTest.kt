@@ -15,9 +15,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
 /**
- * CA-43: os números do `verification.md` (cenário Padrão, hoje = 12/03/2026 em `America/Sao_Paulo`) sobre o
- * `statements.json` real. O `commonTest` roda na JVM e no simulador iOS, e por isso o mesmo teste prova que
- * as duas plataformas mostram os mesmos grupos, quantidades e valores.
+ * CA-43: confere os números do `verification.md` sobre o `statements.json` real, no cenário Padrão
+ * (hoje = 12/03/2026 em `America/Sao_Paulo`). É o único teste que repete esses números.
+ *
+ * Regras:
+ * - O `commonTest` roda na JVM e no simulador iOS. Por isso, o mesmo teste prova que as duas plataformas
+ *   mostram os mesmos grupos, quantidades e valores.
  */
 class StatementsOraclesTest {
 
@@ -29,7 +32,7 @@ class StatementsOraclesTest {
     private suspend fun realReferrals(): List<Referral> =
         ReferralsRepositoryImpl(ResourceReferralsDataSource(), InlineDispatcher).getReferrals().referrals
 
-    /** O que a tela mostra para um recorte: o resumo, o número de itens e o número de dias. */
+    /** O que a tela mostra para um recorte: o resumo (quantidade e centavos), o número de itens e o número de dias. */
     private data class Oracle(val count: Int, val cents: Long, val items: Int, val days: Int)
 
     private fun slice(referrals: List<Referral>, filters: ReferralFilters): Oracle {

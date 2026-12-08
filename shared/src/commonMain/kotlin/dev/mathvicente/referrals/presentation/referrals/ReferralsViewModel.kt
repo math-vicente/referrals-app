@@ -32,9 +32,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * O ViewModel da Tela de Indicações dos Parceiros (ADR-0002). Guarda a lista carregada em memória:
- * cada mudança de filtro calcula o recorte uma única vez, e esse recorte alimenta o resumo e os grupos (RN-11).
- * A troca de filtro nunca relê a fonte. As regras ficam nos use cases do domínio; aqui só há estado e formatação.
+ * O ViewModel da Tela de Indicações dos Parceiros (ADR-0002).
+ * Serve para ler as indicações, aplicar os filtros e entregar à UI um [ReferralsUiState] pronto.
+ * O `AppContainer` cria um ViewModel novo por entrada na tela. A `ReferralsScreen` coleta o [state] e liga
+ * cada interação a uma função pública: [retry], [selectStatus], [selectPeriod], [clearFilters],
+ * [toggleValuesVisibility] e [shareLink].
+ *
+ * Regras:
+ * - Guarda a lista carregada em memória.
+ * - Cada mudança de filtro calcula o recorte uma única vez, e esse recorte alimenta o resumo e os grupos (RN-11).
+ * - A troca de filtro nunca relê a fonte.
+ * - As regras ficam nos use cases do domínio; aqui só há estado e formatação.
  */
 internal class ReferralsViewModel(
     private val getReferrals: GetReferralsUseCase,
@@ -53,14 +61,20 @@ internal class ReferralsViewModel(
     private val _state = MutableStateFlow(ReferralsUiState())
     val state: StateFlow<ReferralsUiState> = _state.asStateFlow()
 
-    /** A lista inteira da última leitura. A missão do dia olha esta lista, e não o recorte (RN-17). */
+    /**
+     * A lista inteira da última leitura, sem filtro. Os filtros calculam o recorte a partir dela.
+     * A missão do dia olha esta lista, e não o recorte (RN-17).
+     */
     private var referrals: List<Referral> = emptyList()
 
     init {
         load()
     }
 
-    /** "Tentar novamente": só no Erro. Volta para Carregando e relê a fonte (RF-15). */
+    /**
+     * A ação do botão "Tentar novamente", que só existe no Erro.
+     * Volta para Carregando e relê a fonte (RF-15). Fora do Erro, não faz nada.
+     */
     fun retry() {
         if (_state.value.content == ReferralsUiState.Content.Error) load()
     }
@@ -73,17 +87,27 @@ internal class ReferralsViewModel(
         applyFilters(_state.value.filters.copy(period = period)) { ReferralsFilterApplied.Period(period, it) }
     }
 
-    /** "Limpar filtros": volta os dois filtros ao padrão (RN-08). */
+    /** A ação de "Limpar filtros": volta os dois filtros ao padrão, Todos com Todo o período (RN-08). */
     fun clearFilters() {
         applyFilters(ReferralFilters.Default) { ReferralsFilterApplied.Cleared(it) }
     }
 
-    /** O olho: os filtros não mudam a escolha, e a tela abre com os valores visíveis (RN-16). */
+    /**
+     * A ação do olho (Ocultar valores): troca entre mostrar e mascarar todos os valores em dinheiro.
+     *
+     * Regras:
+     * - Os filtros não mudam a escolha.
+     * - A tela abre com os valores visíveis (RN-16).
+     */
     fun toggleValuesVisibility() {
         _state.update { it.copy(areValuesHidden = !it.areValuesHidden) }
     }
 
-    /** Compartilha o link do parceiro. Funciona em qualquer estado, sem nenhuma indicação carregada (RN-22). */
+    /**
+     * Compartilha o link do parceiro, com o convite do parceiro, pela folha nativa.
+     * A UI chama com o [placement], o lugar do botão tocado. Esse lugar vai no evento `referral_link_shared`.
+     * Funciona em qualquer estado, sem nenhuma indicação carregada (RN-22).
+     */
     fun shareLink(placement: SharePlacement) {
         analytics.track(AnalyticsEvent.ReferralLinkShared(placement))
         viewModelScope.launch {
@@ -113,7 +137,8 @@ internal class ReferralsViewModel(
         referrals = load.referrals
         val filters = _state.value.filters
         val content = if (referrals.isEmpty()) ReferralsUiState.Content.Empty else contentFor(filters)
-        // A missão não aparece em Sem indicações (RN-17); nos outros estados, olha a lista inteira.
+        // A missão não aparece em Sem indicações (RN-17).
+        // Nos outros estados, ela olha a lista inteira, e não o recorte.
         val isDailyMissionVisible = content != ReferralsUiState.Content.Empty && !hasReferralToday(referrals)
         _state.update { it.copy(content = content, isDailyMissionVisible = isDailyMissionVisible) }
         analytics.track(
@@ -128,8 +153,12 @@ internal class ReferralsViewModel(
     }
 
     /**
-     * O único ponto que muda os filtros. Sem mudança, nada é recalculado nem registrado (analytics.md).
-     * Sem lista carregada (Carregando, Erro, Sem indicações), a tela não mostra filtros, e nada muda.
+     * O único ponto que muda os filtros: recebe os [newFilters], calcula o recorte e registra o [event].
+     * As funções de filtro públicas chamam esta função, cada uma com o seu evento.
+     *
+     * Regras:
+     * - Sem mudança, nada é recalculado nem registrado (analytics.md).
+     * - Sem lista carregada (Carregando, Erro, Sem indicações), a tela não mostra filtros, e nada muda.
      */
     private fun applyFilters(newFilters: ReferralFilters, event: (resultCount: Int) -> AnalyticsEvent) {
         val current = _state.value
@@ -144,7 +173,13 @@ internal class ReferralsViewModel(
     private fun contentFor(filters: ReferralFilters): ReferralsUiState.Content =
         contentFor(filterReferrals(referrals, filters), filters.status)
 
-    /** Um só recorte para o resumo e para os grupos (RN-11). Recorte vazio é Sem resultado (RN-21). */
+    /**
+     * Monta o conteúdo da tela a partir de um recorte já calculado.
+     *
+     * Regras:
+     * - Um só recorte para o resumo e para os grupos (RN-11).
+     * - Recorte vazio é Sem resultado (RN-21).
+     */
     private fun contentFor(slice: List<Referral>, statusFilter: StatusFilter): ReferralsUiState.Content =
         if (slice.isEmpty()) {
             ReferralsUiState.Content.NoResults

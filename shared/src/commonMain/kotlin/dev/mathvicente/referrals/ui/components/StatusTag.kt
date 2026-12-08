@@ -13,8 +13,12 @@ import dev.mathvicente.referrals.ui.theme.TagColors
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A tag de status, comum às duas telas (UI-001). O rótulo fica sempre visível: o status nunca depende só da cor
- * (RF-27, CA-41).
+ * A tag colorida com o status da indicação, comum às duas telas (UI-001).
+ * Serve para o parceiro ver o status de relance.
+ * Passe o [status]: o rótulo e as cores saem dele.
+ *
+ * Regras:
+ * - O rótulo fica sempre visível: o status nunca depende só da cor (RF-27, CA-41).
  */
 @Composable
 internal fun StatusTag(status: ReferralStatus, modifier: Modifier = Modifier) {

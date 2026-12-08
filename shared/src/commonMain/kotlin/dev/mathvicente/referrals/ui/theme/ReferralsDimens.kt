@@ -4,7 +4,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Os tokens de espaço, de canto e de tamanho da UI-001. */
+/**
+ * Os tokens de espaço, de canto e de tamanho da UI-001. São as únicas medidas das duas telas.
+ * Leia por `ReferralsTheme.dimens` dentro de [ReferralsTheme]. Não use um `dp` fixo no componente.
+ */
 @Immutable
 internal data class ReferralsDimens(
     val space: Space = Space(),
@@ -28,7 +31,7 @@ internal data class ReferralsDimens(
 
     @Immutable
     data class Size(
-        /** Alvo mínimo de toque (RF-26). */
+        /** Alvo mínimo de toque: todo controle tocável tem pelo menos esta altura e largura (RF-26). */
         val touchMin: Dp = 48.dp,
         val icon: Dp = 24.dp,
         val iconSmall: Dp = 18.dp,

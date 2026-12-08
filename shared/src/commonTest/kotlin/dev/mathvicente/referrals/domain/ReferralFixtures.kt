@@ -4,14 +4,17 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
-/** Relógio fixo, escrito à mão, para testes determinísticos (ADR-0004). */
+/**
+ * Relógio fixo, escrito à mão, para testes determinísticos (ADR-0004). Devolve sempre o mesmo [instant].
+ * Passe-o ao `ReferralCalendar` ou ao `AppContainer` para fixar o "hoje".
+ */
 internal class FixedClock(private val instant: Instant) : Clock {
     override fun now(): Instant = instant
 }
 
 internal val SaoPaulo: TimeZone = TimeZone.of("America/Sao_Paulo")
 
-/** 12/03/2026 às 12:00 em São Paulo: o "hoje" padrão dos testes. */
+/** 12/03/2026 às 12:00 em São Paulo (15:00 em UTC): o "hoje" padrão dos testes. */
 internal const val TODAY_NOON = "2026-03-12T15:00:00Z"
 
 internal fun calendarAt(instant: String = TODAY_NOON): ReferralCalendar =

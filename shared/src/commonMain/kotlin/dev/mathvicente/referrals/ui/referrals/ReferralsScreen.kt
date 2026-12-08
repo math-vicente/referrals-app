@@ -11,15 +11,20 @@ import dev.mathvicente.referrals.presentation.referrals.ReferralsViewModel
 import dev.mathvicente.referrals.ui.components.FilterSheetKind
 
 /**
- * A Tela de Indicações dos Parceiros, com estado (ADR-0002): coleta o estado do [viewModel] e liga cada
- * interação a uma função dele. Guarda só a folha de filtro aberta, que é estado de UI (system-design).
- * A UI nunca dispara evento de analytics: o ViewModel dispara.
+ * A Tela de Indicações dos Parceiros, com estado (ADR-0002). É a versão que o app usa: liga o [viewModel]
+ * à [ReferralsContent], que só desenha.
+ * A navegação chama com o [viewModel] da rota. Passe em [onItemClick] a abertura do detalhe e em [onBack] o
+ * destino da seta voltar.
  *
- * [onItemClick] abre o detalhe (RF-06, RF-30), ligado pela navegação, com o olho atual: o detalhe respeita
- * o olho da lista (RF-34). [onBack] é o destino da seta voltar; sem destino, a tela é a raiz e não tem seta.
- *
- * A posição da lista fica num `LazyListState` guardado aqui, salvo com a entrada da pilha: voltar do detalhe
- * mantém a rolagem (RF-35).
+ * Regras:
+ * - Coleta o estado do [viewModel] e liga cada interação a uma função dele.
+ * - Guarda só estado de UI (system-design): a folha de filtro aberta e a rolagem da lista (veja abaixo).
+ * - A UI nunca dispara evento de analytics: o ViewModel dispara.
+ * - [onItemClick] abre o detalhe (RF-06, RF-30), ligado pela navegação, com o olho (Ocultar valores) atual.
+ *   Assim, o detalhe respeita o olho da lista (RF-34).
+ * - [onBack] é o destino da seta voltar. Sem destino, a tela é a raiz e não tem seta.
+ * - A posição da lista fica num `LazyListState` guardado aqui, salvo com a entrada da pilha. Assim, voltar do
+ *   detalhe mantém a rolagem (RF-35).
  */
 @Composable
 internal fun ReferralsScreen(

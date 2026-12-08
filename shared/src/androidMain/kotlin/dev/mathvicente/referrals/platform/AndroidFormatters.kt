@@ -15,9 +15,12 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalTime
 
 /**
- * Moeda BRL pelo locale do aparelho, com `NumberFormat` (system-design, Plataforma).
- * Os centavos viram `BigDecimal` com escala 2, sem ponto flutuante (RN-14).
- * O locale é lido a cada chamada; o teste injeta o locale.
+ * O formatador de dinheiro do Android: mostra um [Money] em BRL pelo locale do aparelho, com `NumberFormat`
+ * (system-design, Plataforma). O `AppContainer` o recebe da fábrica do Android, e os ViewModels chamam [format].
+ *
+ * Regras:
+ * - Os centavos viram `BigDecimal` com escala 2, sem ponto flutuante (RN-14).
+ * - O locale é lido a cada chamada, então uma troca de idioma vale na próxima formatação. O teste injeta o locale.
  */
 internal class AndroidMoneyFormatter(
     private val localeProvider: () -> Locale = { Locale.getDefault() },
@@ -33,7 +36,13 @@ internal class AndroidMoneyFormatter(
     }
 }
 
-/** Datas e horas locais pelo locale do aparelho, com `DateTimeFormatter`. Não converte fuso. */
+/**
+ * O formatador de data do Android: mostra datas e horas locais pelo locale do aparelho, com `DateTimeFormatter`.
+ * Os ViewModels chamam com a data local que veio do `ReferralCalendar`.
+ *
+ * Regras:
+ * - Não converte fuso: a entrada já é local.
+ */
 internal class AndroidDateFormatter(
     private val localeProvider: () -> Locale = { Locale.getDefault() },
 ) : DateFormatter {

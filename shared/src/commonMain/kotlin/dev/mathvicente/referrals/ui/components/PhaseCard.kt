@@ -18,8 +18,13 @@ import referrals.shared.generated.resources.Res
 import referrals.shared.generated.resources.phase_title
 
 /**
- * O bloco "Em que fase está" do detalhe (RF-32, UI-002). O título é heading, e o [text] da fase (RN-18)
- * é lido em seguida, como um nó próprio.
+ * O bloco "Em que fase está" do detalhe (RF-32, UI-002).
+ * Serve para explicar ao parceiro o que o status significa e o que ele pode fazer.
+ * Passe o [text] da fase, lido do `strings.xml` a partir da `ReferralGuidance`.
+ *
+ * Regras:
+ * - O título é heading.
+ * - O [text] da fase (RN-18) é lido em seguida, como um nó próprio: um foco separado do título.
  */
 @Composable
 internal fun PhaseCard(text: String, modifier: Modifier = Modifier) {

@@ -5,8 +5,13 @@ import dev.mathvicente.referrals.domain.Referral
 import dev.mathvicente.referrals.domain.ReferralCalendar
 
 /**
- * Agrupa o recorte pela data local (RN-12): os dias do mais recente ao mais antigo; no dia,
- * o `createdAt` mais recente primeiro e, no empate, o `id` crescente. Marca o grupo de hoje (RN-13).
+ * Agrupa o recorte pela data local (RN-12). Cada [DayGroup] vira um cabeçalho de data e os seus itens na lista.
+ * O `ReferralsViewModel` chama com o recorte, a cada mudança de filtro.
+ *
+ * Regras:
+ * - Os dias vão do mais recente ao mais antigo.
+ * - No dia, o `createdAt` mais recente vem primeiro. No empate, vale o `id` crescente.
+ * - O grupo de hoje é marcado (RN-13).
  */
 internal class GroupReferralsByDayUseCase(private val calendar: ReferralCalendar) {
 

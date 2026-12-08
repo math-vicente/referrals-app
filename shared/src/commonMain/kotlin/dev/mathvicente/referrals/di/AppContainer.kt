@@ -27,11 +27,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
 
 /**
- * Monta as dependências à mão (system-design, Montagem de dependências). É o único lugar que conhece o
- * relógio e o fuso do sistema. Os padrões de [dataSource], [clock] e [timeZone] são os do release: o arquivo
- * real, o relógio real e o fuso do aparelho. Os cenários de debug trocam só esses três parâmetros.
- * [parseDispatcher] tira a decodificação do JSON da thread principal; os testes passam um dispatcher na mesma thread.
- * As capacidades nativas chegam do host, pelas fábricas de `androidMain` e `iosMain`.
+ * O container de dependências da feature: monta as dependências à mão, sem biblioteca de DI
+ * (system-design, Montagem de dependências). Serve para criar cada ViewModel com as suas peças.
+ * O host cria o container pelas fábricas de `androidMain` e `iosMain`. A navegação chama
+ * [referralsViewModel] e [referralDetailViewModel].
+ *
+ * Regras:
+ * - É o único lugar que conhece o relógio e o fuso do sistema. Ele os entrega ao `ReferralCalendar`.
+ * - Os padrões de [dataSource], [clock] e [timeZone] são os do release: o arquivo real, o relógio real e o fuso
+ *   do aparelho.
+ * - Os cenários de debug trocam só esses três parâmetros.
+ * - [parseDispatcher] tira a decodificação do JSON da thread principal. Os testes passam um dispatcher na mesma
+ *   thread.
+ * - As capacidades nativas (formatadores e compartilhamento) chegam do host, pelas fábricas de `androidMain` e
+ *   `iosMain`.
  */
 public class AppContainer internal constructor(
     private val moneyFormatter: MoneyFormatter,
@@ -43,7 +52,7 @@ public class AppContainer internal constructor(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     parseDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    /** O link fixo e fictício do parceiro (RN-20). */
+    /** O link fixo e fictício do parceiro (RN-20). As duas telas o compartilham. */
     private val partnerLink = PartnerLink("https://example.com/indique/parceiro-demo")
 
     private val calendar = ReferralCalendar(clock, timeZone)
@@ -51,7 +60,10 @@ public class AppContainer internal constructor(
     private val analytics: AnalyticsTracker = ConsoleAnalyticsTracker(analyticsPlatform)
     private val shareMessages = ResourceShareMessages()
 
-    /** Um ViewModel novo por entrada na tela: sair e voltar abre com os valores visíveis (RN-16). */
+    /**
+     * Cria o ViewModel da Tela de Indicações dos Parceiros. A navegação chama a cada entrada na tela.
+     * Um ViewModel novo por entrada na tela: sair e voltar abre com os valores visíveis (RN-16).
+     */
     internal fun referralsViewModel(): ReferralsViewModel = ReferralsViewModel(
         getReferrals = GetReferralsUseCase(repository),
         filterReferrals = FilterReferralsUseCase(calendar),
@@ -67,8 +79,12 @@ public class AppContainer internal constructor(
     )
 
     /**
-     * Um ViewModel novo por abertura do detalhe da indicação [id], com o olho da lista em [valuesHidden] (RF-34).
-     * Usa o MESMO [repository] da lista: o detalhe acha a indicação na lista já carregada.
+     * Cria o ViewModel do detalhe da indicação [id]. A navegação chama a cada abertura do detalhe.
+     *
+     * Regras:
+     * - Um ViewModel novo por abertura do detalhe.
+     * - [valuesHidden] leva o olho da lista (Ocultar valores) para o detalhe (RF-34).
+     * - Usa o MESMO [repository] da lista: o detalhe acha a indicação na lista já carregada.
      */
     internal fun referralDetailViewModel(id: String, valuesHidden: Boolean): ReferralDetailViewModel = ReferralDetailViewModel(
         id = id,

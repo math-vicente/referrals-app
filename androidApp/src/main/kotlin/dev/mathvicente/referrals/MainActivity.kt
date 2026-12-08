@@ -10,8 +10,12 @@ import dev.mathvicente.referrals.ui.App
 import dev.mathvicente.referrals.ui.debug.DebugApp
 
 /**
- * O host Android. A flag de app depurável diz se é debug (system-design, Cenários de debug): no debug, o app abre
- * a lista de cenários; no release, a Tela de Indicações dos Parceiros é a raiz.
+ * O host Android: a única `Activity` do app, que mostra a feature com Compose.
+ *
+ * Regras:
+ * - A flag de app depurável diz se é debug (system-design, Cenários de debug).
+ * - No debug, o app abre a lista de cenários.
+ * - No release, a Tela de Indicações dos Parceiros é a raiz.
  */
 class MainActivity : ComponentActivity() {
 

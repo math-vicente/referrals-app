@@ -49,7 +49,13 @@ import referrals.shared.generated.resources.ic_filter
 import referrals.shared.generated.resources.status_chip_default
 
 /**
- * A barra de filtros (RF-10, RF-11, RF-23): o chip de período, o chip de status, o funil e o olho.
+ * A barra de filtros, fixa abaixo da barra do topo (RF-10, RF-11, RF-23): o chip de período, o chip de status,
+ * o funil e o olho (Ocultar valores).
+ * Serve para o parceiro ver e trocar os filtros, e para mostrar ou ocultar os valores.
+ * O `ReferralsContent` passa os [filters] e o [valuesHidden] do estado. Cada toque chama um callback: os chips
+ * e o funil abrem a folha de filtro, e o olho troca os valores.
+ *
+ * Regras:
  * - O chip de período mostra sempre o período; o de status mostra "Status" em Todos ou o status filtrado.
  *   O chip fora do padrão tem destaque.
  * - O funil mostra um ponto quando algum filtro está ativo (RN-08).
@@ -140,7 +146,15 @@ internal fun FilterBar(
     }
 }
 
-/** Um chip que abre uma folha. Um só nó, lido como "{filtro}, {seleção}" (RF-23), com alvo de 48 dp. */
+/**
+ * Um chip da barra de filtros: mostra a seleção atual e, no toque, chama [onClick] para abrir a folha.
+ * A [FilterBar] cria um chip para o período e outro para o status.
+ *
+ * Regras:
+ * - É um só nó para o leitor de tela (um só foco), lido como "{filtro}, {seleção}" (RF-23).
+ * - O alvo de toque é de 48 dp.
+ * - Com [highlighted], o chip tem o destaque de filtro fora do padrão.
+ */
 @Composable
 private fun FilterChipButton(
     label: String,

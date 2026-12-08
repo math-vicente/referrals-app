@@ -8,7 +8,14 @@ import referrals.shared.generated.resources.share_message_customer
 import referrals.shared.generated.resources.share_message_customer_no_name
 import referrals.shared.generated.resources.share_message_partner
 
-/** Lê as mensagens de compartilhamento do `strings.xml` (UI-001, UI-002), fora de um Composable. */
+/**
+ * A implementação de [ShareMessages] que lê as mensagens de compartilhamento do `strings.xml` (UI-001, UI-002).
+ * Serve para que os ViewModels montem o texto da folha de compartilhamento sem conhecer os recursos.
+ * O `AppContainer` cria uma instância e a entrega aos ViewModels da lista e do detalhe.
+ *
+ * Regras:
+ * - Lê os textos fora de um Composable, com `getString` suspenso, porque quem chama é um ViewModel.
+ */
 internal class ResourceShareMessages : ShareMessages {
 
     override suspend fun partnerInvite(link: PartnerLink): String =

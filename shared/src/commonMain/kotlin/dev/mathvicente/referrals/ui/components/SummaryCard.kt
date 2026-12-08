@@ -24,9 +24,17 @@ import referrals.shared.generated.resources.a11y_summary
 import referrals.shared.generated.resources.summary_total
 
 /**
- * O resumo do recorte (RF-03): a quantidade e o valor total do status do resumo. O rótulo segue o status
- * (RN-10). É um só nó, numa live region educada: o leitor anuncia o novo resumo quando um filtro muda,
- * sem mover o foco (RF-24). Com a fonte a partir de 150%, as duas colunas empilham (RF-28).
+ * O cartão do resumo, no topo da Tela de Indicações dos Parceiros. Mostra ao parceiro quantas indicações
+ * do status do resumo há no recorte e quanto elas somam (RF-03).
+ * Use com o [SummaryUi] que vem do `ReferralsUiState`, já calculado e formatado pelo ViewModel. Passe
+ * [hidden] com o estado do olho (Ocultar valores) para mascarar o valor total.
+ *
+ * Regras:
+ * - O rótulo da quantidade segue o status do resumo (RN-10).
+ * - O leitor de tela lê o cartão como um só foco (um só nó).
+ * - O cartão é uma live region educada. Quando um filtro muda, o leitor anuncia o novo resumo sem mover
+ *   o foco (RF-24).
+ * - Com a fonte a partir de 150%, as duas colunas empilham, uma embaixo da outra (RF-28).
  */
 @Composable
 internal fun SummaryCard(summary: SummaryUi, hidden: Boolean, modifier: Modifier = Modifier) {
@@ -84,5 +92,5 @@ internal fun SummaryCard(summary: SummaryUi, hidden: Boolean, modifier: Modifier
     }
 }
 
-/** A partir desta escala de fonte, o resumo empilha as colunas (RF-28). */
+/** A escala de fonte (1,5 = 150%) a partir da qual o resumo empilha as colunas (RF-28). */
 private const val STACK_FONT_SCALE = 1.5f

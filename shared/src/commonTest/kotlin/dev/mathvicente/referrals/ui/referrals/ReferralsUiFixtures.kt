@@ -29,11 +29,18 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /*
- * Os estados dos testes de UI são montados à mão, sem ViewModel (ADR-0004). Os textos de dinheiro e de data
- * imitam a saída dos formatadores nativos em pt-BR: a UI só os mostra.
+ * As fixtures dos testes de UI da lista: os estados, os textos esperados, o gravador dos callbacks e os
+ * matchers.
+ *
+ * Regras:
+ * - Os estados dos testes de UI são montados à mão, sem ViewModel (ADR-0004).
+ * - Os textos de dinheiro e de data imitam a saída dos formatadores nativos em pt-BR: a UI só os mostra.
  */
 
-/** Um item da lista; o padrão é a Gabrielle V do layout: Válida, boleto, T3 Ton Max, Link de indicação. */
+/**
+ * Um item da lista para os testes de UI. Troque só o campo que o teste quer provar.
+ * O padrão é a Gabrielle V do layout: Válida, boleto, T3 Ton Max, Link de indicação.
+ */
 internal fun itemUi(
     id: String = "1",
     name: String? = "Gabrielle V",
@@ -44,7 +51,7 @@ internal fun itemUi(
     amountText: String = "R$ 310,00",
 ): ReferralItemUi = ReferralItemUi(id, name, product, channel, paymentMethod, status, amountText)
 
-/** Um grupo do dia; o padrão é hoje, 12/03/2026. */
+/** Um grupo do dia para os testes de UI. O padrão é hoje, 12/03/2026. */
 internal fun groupUi(
     date: LocalDate = LocalDate(2026, 3, 12),
     dateText: String = "12 de março de 2026",
@@ -85,7 +92,7 @@ internal fun noResultsState(
 
 internal fun stateOf(content: ReferralsUiState.Content): ReferralsUiState = ReferralsUiState(content = content)
 
-/** Guarda cada chamada do [ReferralsContent], no lugar das funções do ViewModel. */
+/** Guarda cada chamada do [ReferralsContent], no lugar das funções do ViewModel. O teste confere os contadores e as listas. */
 internal class ReferralsCallbacksRecorder {
     var retries = 0
     var clears = 0
@@ -98,7 +105,11 @@ internal class ReferralsCallbacksRecorder {
     val openedSheets = mutableListOf<FilterSheetKind>()
 }
 
-/** Mostra o [ReferralsContent] com o [state] observável. [wrapper] envolve a tela (fonte, largura). */
+/**
+ * Mostra o [ReferralsContent] com o [state] observável, dentro do tema, e devolve o gravador dos callbacks.
+ * Mude o [state] para trocar de estado sem recompor do zero. [openSheet] abre uma folha de filtro.
+ * [wrapper] envolve a tela (fonte, largura).
+ */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.setReferralsContent(
     state: MutableState<ReferralsUiState>,
@@ -137,13 +148,13 @@ internal fun ComposeUiTest.setReferralsContent(
     wrapper: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
 ): ReferralsCallbacksRecorder = setReferralsContent(mutableStateOf(state), openSheet, recorder, wrapper)
 
-/** O nó tem o papel de heading (RF-22). */
+/** Acha um nó com o papel de heading (RF-22). */
 internal val isHeading: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
 
-/** A opção de uma folha: um nó selecionável (RF-07, RF-08). */
+/** Acha a opção de uma folha: um nó selecionável (RF-07, RF-08). */
 internal val isOption: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
 
-/** O resultado do layout do texto deste nó, para conferir se ele foi cortado (CA-42). */
+/** O resultado do layout do texto deste nó. Passe-o ao [assertTextIsWhole] para conferir se ele foi cortado (CA-42). */
 internal fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
     val results = mutableListOf<TextLayoutResult>()
     val action = checkNotNull(fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action)
@@ -152,9 +163,16 @@ internal fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
 }
 
 /**
- * O texto aparece inteiro: nenhuma linha passa da largura do nó, a altura não cortou nada, não há limite de
- * linhas nem reticências, e a última linha termina no fim do texto. O `hasVisualOverflow` lido pela semântica
- * não serve aqui: num `Text` simples, ele compara a largura máxima do parágrafo com a largura medida do texto.
+ * Confere que o [text] aparece inteiro no [layout], que vem de [textLayout]. Os testes de fonte grande usam
+ * esta função (CA-42).
+ *
+ * Regras:
+ * - Nenhuma linha passa da largura do nó.
+ * - A altura não cortou nada.
+ * - Não há limite de linhas nem reticências.
+ * - A última linha termina no fim do texto.
+ * - O `hasVisualOverflow` lido pela semântica não serve aqui: num `Text` simples, ele compara a largura máxima
+ *   do parágrafo com a largura medida do texto.
  */
 internal fun assertTextIsWhole(layout: TextLayoutResult, text: String) {
     assertFalse(layout.didOverflowHeight, "$text foi cortado na altura")

@@ -4,8 +4,14 @@ import kotlin.time.Duration
 import kotlinx.coroutines.delay
 
 /**
- * Repositório falso, escrito à mão (ADR-0004). Devolve [load] ou lança [failure], depois de [latency].
- * [getReferralFailure] faz a busca do detalhe lançar, como uma releitura que falha.
+ * Repositório falso, escrito à mão (ADR-0004). Fica no lugar do repositório real nos testes de ViewModel.
+ * Passe em [load] as indicações da leitura. Confira em [getReferralsCalls] e [getReferralCalls] quantas
+ * vezes cada função foi chamada.
+ *
+ * Regras:
+ * - [getReferrals] devolve [load] ou lança [failure], depois de [latency].
+ * - [getReferral] busca o `id` em [load].
+ * - [getReferralFailure] faz a busca do detalhe lançar, como uma releitura que falha.
  */
 internal class FakeReferralsRepository(
     var load: ReferralsLoad = ReferralsLoad(emptyList(), discardedCount = 0),

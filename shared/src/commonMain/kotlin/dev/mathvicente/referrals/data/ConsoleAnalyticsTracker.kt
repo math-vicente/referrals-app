@@ -4,12 +4,15 @@ import dev.mathvicente.referrals.domain.AnalyticsEvent
 import dev.mathvicente.referrals.domain.AnalyticsTracker
 import dev.mathvicente.referrals.domain.StatusFilter
 
-/** A plataforma que todo evento leva na propriedade global `platform` (analytics.md). */
+/** A plataforma que todo evento leva na propriedade global `platform` (analytics.md). Cada host passa a sua ao `AppContainer`. */
 internal enum class AnalyticsPlatform { ANDROID, IOS }
 
 /**
- * Imprime uma linha por evento, sem integração real (analytics.md):
- * `[analytics] referral_detail_opened status=pending platform=ios`.
+ * A implementação de [AnalyticsTracker] do app. Imprime uma linha por evento, sem integração real (analytics.md).
+ * Serve para ver os eventos no console enquanto não há ferramenta de analytics. O `AppContainer` cria com a
+ * plataforma, e o [sink] padrão é o `println`. Os testes passam um [sink] que guarda as linhas.
+ *
+ * Exemplo de linha: `[analytics] referral_detail_opened status=pending platform=ios`.
  */
 internal class ConsoleAnalyticsTracker(
     private val platform: AnalyticsPlatform,
@@ -22,8 +25,11 @@ internal class ConsoleAnalyticsTracker(
     }
 
     /**
-     * O nome e as propriedades em snake_case de cada evento, com os valores de enum em minúsculas (analytics.md).
-     * O `when` é exaustivo e sem `else`: um subtipo novo não compila sem o seu ramo.
+     * Traduz um evento para o nome e as propriedades da spec, que [track] imprime.
+     *
+     * Regras:
+     * - O nome e as propriedades ficam em snake_case, com os valores de enum em minúsculas (analytics.md).
+     * - O `when` é exaustivo e sem `else`: um subtipo novo não compila sem o seu ramo.
      */
     private fun describe(event: AnalyticsEvent): Pair<String, List<Pair<String, String>>> = when (event) {
         is AnalyticsEvent.ReferralsScreenViewed -> "referrals_screen_viewed" to listOf(
@@ -57,7 +63,7 @@ internal class ConsoleAnalyticsTracker(
 
     private fun Enum<*>.code(): String = name.lowercase()
 
-    /** Todos é `all`; um status filtrado é o código do status (analytics.md, Códigos). */
+    /** O código do filtro de status no evento. Todos é `all`, e um status filtrado é o código do status (analytics.md, Códigos). */
     private fun StatusFilter.code(): String = when (this) {
         StatusFilter.All -> "all"
         is StatusFilter.Only -> status.code()
@@ -68,7 +74,7 @@ internal class ConsoleAnalyticsTracker(
     }
 }
 
-/** Monta a linha do console: o nome, as propriedades na ordem dada e, por último, `platform`. */
+/** Monta a linha do console que [ConsoleAnalyticsTracker] imprime: o nome, as propriedades na ordem dada e, por último, `platform`. */
 internal fun analyticsLine(
     name: String,
     properties: List<Pair<String, String>>,

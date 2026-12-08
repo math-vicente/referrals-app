@@ -24,8 +24,12 @@ import referrals.shared.generated.resources.back
 import referrals.shared.generated.resources.ic_back
 
 /**
- * A barra da tela (UI-001): o título como heading (RF-22, CA-39). A seta "Voltar" aparece só quando o host
- * fornece um destino, por [onBack]; sem destino, a tela é a raiz.
+ * A barra do topo da Tela de Indicações dos Parceiros (UI-001). Usa a [TopBar] comum.
+ * O `ReferralsContent` passa o [title] e o [onBack]. A lista de cenários de debug usa a mesma barra, sem seta.
+ *
+ * Regras:
+ * - O título é heading (RF-22, CA-39).
+ * - A seta "Voltar" aparece só quando o host fornece um destino, por [onBack]. Sem destino, a tela é a raiz.
  */
 @Composable
 internal fun ReferralsTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
@@ -33,8 +37,14 @@ internal fun ReferralsTopBar(title: String, onBack: (() -> Unit)?, modifier: Mod
 }
 
 /**
- * A barra comum às duas telas: a seta "Voltar" (com [onBack]) e o [title] centralizado, como heading.
- * Sem [title], a barra tem só a seta (o Carregando do detalhe, UI-002).
+ * A barra do topo comum às duas telas: a seta "Voltar" e o título.
+ * Serve para as duas barras terem o mesmo desenho e a mesma leitura.
+ * Use pela [ReferralsTopBar] ou pela `ReferralDetailTopBar`, e não direto nas telas.
+ *
+ * Regras:
+ * - A seta "Voltar" só aparece com [onBack].
+ * - O [title] fica centralizado e é lido como heading.
+ * - Sem [title], a barra tem só a seta (o Carregando do detalhe, UI-002).
  */
 @Composable
 internal fun TopBar(title: String?, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {

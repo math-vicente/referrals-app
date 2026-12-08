@@ -21,11 +21,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A raiz do debug (system-design, Cenários de debug), sobre o [DebugApp] real.
+ * Prova a raiz do debug (system-design, Cenários de debug), sobre o [DebugApp] real.
  *
- * Teste de integração (ADR-0004, system-design, Testes): cada entrada pede um `AppContainer` real à fábrica, com a
- * fonte do cenário sobre uma fonte falsa, os formatadores falsos e o relógio do cenário. O que se prova é que a
- * seta da lista volta aos cenários e que cada entrada tem o seu container, que um estado montado à mão não provaria.
+ * É um teste de integração (ADR-0004, system-design, Testes):
+ * - Cada entrada pede um `AppContainer` real à fábrica, com a fonte do cenário sobre uma fonte falsa, os
+ *   formatadores falsos e o relógio do cenário.
+ * - O que se prova: a seta da lista volta aos cenários, e cada entrada tem o seu container.
+ *   Um estado montado à mão não provaria isso.
  */
 @OptIn(ExperimentalTestApi::class)
 class DebugNavigationTest {

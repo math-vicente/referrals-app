@@ -9,12 +9,24 @@ import dev.mathvicente.referrals.domain.ReferralsLoad
 import kotlin.time.Instant
 import kotlinx.serialization.json.JsonNull
 
-/** Aplica o contrato da data-source.md: cada item vira uma [Referral] ou é descartado. Nunca lança exceção. */
+/**
+ * O tradutor do JSON para o domínio. Aplica o contrato da data-source.md: cada item vira uma [Referral] ou é
+ * descartado. O repositório chama [map] com todos os itens de uma leitura.
+ *
+ * Regras:
+ * - Nunca lança exceção. Um item ruim é descartado e contado.
+ */
 internal class ReferralMapper {
 
     /**
-     * Mapeia os itens na ordem do arquivo. Um `null` é um item que não pôde ser decodificado.
-     * Um `id` repetido mantém o primeiro item válido. Cada item descartado conta em [ReferralsLoad.discardedCount].
+     * Mapeia os itens de uma leitura e devolve as indicações válidas e o total de descartes.
+     *
+     * Regras:
+     * - Mantém a ordem do arquivo.
+     * - Um `null` é um item que não pôde ser decodificado, por exemplo um número no lugar de um objeto.
+     *   Ele é descartado.
+     * - Um `id` repetido mantém o primeiro item válido.
+     * - Cada item descartado conta em [ReferralsLoad.discardedCount].
      */
     fun map(items: List<ReferralDto?>): ReferralsLoad {
         val seenIds = mutableSetOf<String>()
@@ -31,7 +43,7 @@ internal class ReferralMapper {
         return ReferralsLoad(referrals, discardedCount)
     }
 
-    /** A indicação do [dto], ou `null` se o contrato manda descartá-lo. */
+    /** Valida um item: devolve a indicação do [dto], ou `null` se o contrato manda descartá-lo. */
     fun toReferral(dto: ReferralDto): Referral? {
         val id = dto.id?.takeIf { it.isNotBlank() } ?: return null
         val amount = dto.amount
@@ -58,7 +70,11 @@ internal class ReferralMapper {
             null
         }
 
-    /** Compara sem diferenciar maiúsculas, depois de remover os espaços das pontas. Outro valor vira [unknown]. */
+    /**
+     * Lê o código de um enum do JSON, como `"pending"` ou `" CARD "`. Serve ao status, ao canal e à forma de pagamento.
+     * Compara sem diferenciar maiúsculas, depois de remover os espaços das pontas. Outro valor, ou a ausência,
+     * vira [unknown].
+     */
     private inline fun <reified E : Enum<E>> enumOrUnknown(raw: String?, unknown: E): E {
         val code = raw?.trim()?.uppercase() ?: return unknown
         return enumValues<E>().firstOrNull { it.name == code } ?: unknown

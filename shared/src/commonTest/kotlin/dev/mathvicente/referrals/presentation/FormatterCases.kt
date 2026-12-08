@@ -4,12 +4,16 @@ import dev.mathvicente.referrals.domain.Money
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
-/** Um caso de formatador: o locale BCP 47 (`pt-BR`), a entrada e o texto esperado, com espaço comum. */
+/**
+ * Um caso de formatador: o locale BCP 47 (`pt-BR`), a entrada e o texto esperado, com espaço comum.
+ * Compare o [expected] com a saída depois de [normalizeSpaces].
+ */
 internal data class FormatterCase<T>(val localeTag: String, val input: T, val expected: String)
 
 /**
- * A tabela única dos formatadores nativos (ADR-0004). O `androidHostTest` e o `iosTest` leem estes
- * mesmos casos, então as duas plataformas são provadas com os mesmos números.
+ * A tabela única dos casos dos formatadores nativos (ADR-0004). Cada lista é uma função do formatador.
+ * O `androidHostTest` e o `iosTest` leem estes mesmos casos. Por isso, as duas plataformas são provadas com
+ * os mesmos números.
  */
 internal object FormatterCases {
 
@@ -39,9 +43,12 @@ internal object FormatterCases {
 }
 
 /**
- * Os formatadores nativos usam espaço não separável (U+00A0), espaço estreito não separável (U+202F)
- * ou espaço fino (U+2009), conforme a versão dos dados de locale. O teste troca esses espaços por um
- * espaço comum e compara o resto de forma exata.
+ * Troca os espaços especiais dos formatadores nativos por um espaço comum, antes de comparar.
+ *
+ * Regras:
+ * - Os formatadores nativos usam espaço não separável (U+00A0), espaço estreito não separável (U+202F)
+ *   ou espaço fino (U+2009), conforme a versão dos dados de locale.
+ * - O teste troca esses espaços por um espaço comum e compara o resto de forma exata.
  */
 internal fun normalizeSpaces(text: String): String =
     text.replace(' ', ' ').replace(' ', ' ').replace(' ', ' ')

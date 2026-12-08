@@ -2,12 +2,28 @@ package dev.mathvicente.referrals.data
 
 private val JSON_NUMBER = Regex("""(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?""")
 
-/** Um expoente com mais dígitos que isto já leva a overflow ou a zero; o limite evita estourar a escala. */
+/**
+ * O limite de dígitos do expoente de um número JSON, como o `7` de `1.0E7`. Serve para não fazer uma conta que
+ * estoura a escala. O `parseExponent` compara o expoente lido com este limite antes de calcular.
+ *
+ * Regras:
+ * - Um expoente com mais dígitos que isto já leva a overflow ou a zero. O limite evita estourar a escala.
+ * - Positivo: o valor não cabe em [Long], e o resultado é `null`.
+ * - Negativo: o valor arredonda para zero, e o expoente vira `-EXPONENT_LIMIT`.
+ */
 private const val MAX_EXPONENT_DIGITS = 12
+/**
+ * O expoente que o `parseExponent` devolve, negativo, no lugar de um expoente gigante. Serve para que todo
+ * valor arredonde para zero sem estourar a conta: nenhum texto tem tantos dígitos.
+ */
 private const val EXPONENT_LIMIT = 1_000_000_000_000L
 
 /**
  * Converte o texto de um número JSON em reais para centavos, por conversão decimal exata (RN-14).
+ * Serve para que nenhum valor passe por ponto flutuante. O `ReferralMapper` chama com o texto original do
+ * `amount`, como `"1234.5"`. Um `null` na volta faz o mapper descartar o item.
+ *
+ * Regras:
  * - Com mais de 2 casas, arredonda HALF_UP pelo primeiro dígito descartado.
  * - Aceita expoente (`1.0E7`), que é número JSON válido.
  * - `-0` é zero e é aceito; qualquer outro negativo, mesmo que arredonde para 0, devolve `null`.
@@ -22,14 +38,14 @@ internal fun parseCents(text: String): Long? {
     if (sign == "-") return null
 
     val exponent = parseExponent(exponentPart) ?: return null
-    // valor = digits × 10^(exponent − casas); em centavos, a escala ganha mais 2.
+    // O valor é digits × 10^(exponent − casas). Em centavos, a escala ganha mais 2, porque 1 real = 100 centavos.
     val shift = exponent - fractionPart.length + 2
 
     return if (shift >= 0) {
         if (digits.length + shift > Long.MAX_VALUE.toString().length) return null
         parseDigits(digits + "0".repeat(shift.toInt()))
     } else {
-        // Todos os dígitos caem abaixo de meio centavo: o valor arredonda para 0.
+        // Todos os dígitos caem abaixo de meio centavo, então o valor arredonda para 0.
         if (-shift > digits.length) return 0L
         val dropped = (-shift).toInt()
         val truncated = parseDigits(digits.dropLast(dropped)) ?: return null

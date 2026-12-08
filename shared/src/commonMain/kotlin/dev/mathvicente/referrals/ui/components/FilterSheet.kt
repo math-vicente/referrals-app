@@ -38,12 +38,20 @@ import referrals.shared.generated.resources.sheet_filters
 import referrals.shared.generated.resources.sheet_period
 import referrals.shared.generated.resources.sheet_status
 
-/** Qual folha está aberta (UI-001): o chip de período, o chip de status ou o funil. */
+/**
+ * Qual folha de filtro está aberta (UI-001): a do chip de período, a do chip de status ou a do funil.
+ * A `ReferralsScreen` guarda o valor da folha aberta, e a [FilterSheet] usa o valor para escolher o conteúdo.
+ */
 internal enum class FilterSheetKind { PERIOD, STATUS, ALL }
 
 /**
- * A folha inferior de filtros (RF-07, RF-08, RF-11). A folha não decide nada: o toque numa opção chama o
- * callback, e quem chamou aplica o filtro e fecha a folha (RF-09).
+ * A folha inferior de filtros, que sobe da base da tela (RF-07, RF-08, RF-11).
+ * Serve para o parceiro escolher o período, o status ou os dois.
+ * O `ReferralsContent` abre a folha com o [kind] e os [filters] atuais, e passa um callback por ação.
+ *
+ * Regras:
+ * - A folha não decide nada: o toque numa opção chama o callback, e quem chamou aplica o filtro e fecha a
+ *   folha (RF-09).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +65,8 @@ internal fun FilterSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        // Sem meio-termo: a folha abre inteira, para todas as opções caberem com fonte grande.
+        // Sem meio-termo: a folha abre inteira, para todas as opções caberem com fonte grande. Só os estados
+        // Hidden e Expanded são permitidos.
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = ReferralsTheme.colors.surface,
     ) {
@@ -66,9 +75,16 @@ internal fun FilterSheet(
 }
 
 /**
- * O conteúdo da folha. O período mostra as 6 opções da RN-05; o status mostra Todos e os 5 status da RN-04,
- * sem "Em atualização" (RN-02). A opção atual aparece selecionada. A folha Filtros tem os dois grupos e o
- * botão "Limpar filtros" (RF-11). Não há quantidade ao lado das opções (REQ-002, Fora de escopo).
+ * O conteúdo de dentro da folha de filtros: o título, os grupos de opções e, na folha Filtros, o botão.
+ * Fica separado da [FilterSheet] para que o conteúdo possa ser desenhado sem a folha modal.
+ * A [FilterSheet] chama esta função com os mesmos parâmetros que recebeu.
+ *
+ * Regras:
+ * - O período mostra as 6 opções da RN-05.
+ * - O status mostra Todos e os 5 status da RN-04, sem "Em atualização" (RN-02).
+ * - A opção atual aparece selecionada.
+ * - A folha Filtros tem os dois grupos e o botão "Limpar filtros" (RF-11).
+ * - Não há quantidade ao lado das opções (REQ-002, Fora de escopo).
  */
 @Composable
 internal fun FilterSheetContent(
@@ -140,7 +156,14 @@ private fun SheetHeading(text: StringResource, isGroup: Boolean) {
     )
 }
 
-/** Um grupo de opções de seleção única: cada linha é um rádio, com o estado selecionado e alvo de 48 dp. */
+/**
+ * Um grupo de opções de seleção única, como as opções de período ou de status.
+ * Passe as [options], a opção [selected], o rótulo de cada uma em [label] e o [onSelect] do toque.
+ *
+ * Regras:
+ * - Cada linha é um rádio, com o estado selecionado, e o leitor de tela lê esse estado.
+ * - Cada linha tem alvo de 48 dp.
+ */
 @Composable
 private fun <T> OptionGroup(
     options: List<T>,

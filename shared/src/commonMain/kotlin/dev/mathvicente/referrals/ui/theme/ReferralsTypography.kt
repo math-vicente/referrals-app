@@ -5,7 +5,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Os tokens de tipografia da UI-001. Os tamanhos são em `sp`: seguem a fonte do sistema (RF-28). */
+/**
+ * Os tokens de tipografia da UI-001. São os únicos estilos de texto das duas telas.
+ * Leia por `ReferralsTheme.type` dentro de [ReferralsTheme].
+ *
+ * Regras:
+ * - Os tamanhos são em `sp`: seguem a fonte do sistema (RF-28).
+ */
 @Immutable
 internal data class ReferralsTypography(
     val title: TextStyle = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
