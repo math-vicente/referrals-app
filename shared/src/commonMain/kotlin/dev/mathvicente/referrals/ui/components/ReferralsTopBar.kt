@@ -29,6 +29,15 @@ import referrals.shared.generated.resources.ic_back
  */
 @Composable
 fun ReferralsTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
+    TopBar(title = title, onBack = onBack, modifier = modifier)
+}
+
+/**
+ * A barra comum às duas telas: a seta "Voltar" (com [onBack]) e o [title] centralizado, como heading.
+ * Sem [title], a barra tem só a seta (o Carregando do detalhe, UI-002).
+ */
+@Composable
+internal fun TopBar(title: String?, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     val dimens = ReferralsTheme.dimens
     Box(
         modifier = modifier
@@ -47,15 +56,17 @@ fun ReferralsTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = M
                 Icon(painterResource(Res.drawable.ic_back), contentDescription = null, tint = ReferralsTheme.colors.onSurface)
             }
         }
-        Text(
-            text = title,
-            style = ReferralsTheme.type.title,
-            color = ReferralsTheme.colors.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = dimens.size.touchMin)
-                .semantics { heading() },
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                style = ReferralsTheme.type.title,
+                color = ReferralsTheme.colors.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = dimens.size.touchMin)
+                    .semantics { heading() },
+            )
+        }
     }
 }

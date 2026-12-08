@@ -25,6 +25,9 @@ import dev.mathvicente.referrals.presentation.referrals.SummaryUi
 import dev.mathvicente.referrals.ui.components.FilterSheetKind
 import dev.mathvicente.referrals.ui.theme.ReferralsTheme
 import kotlinx.datetime.LocalDate
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /*
  * Os estados dos testes de UI são montados à mão, sem ViewModel (ADR-0004). Os textos de dinheiro e de data
@@ -147,4 +150,19 @@ fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
     val action = checkNotNull(fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action)
     action(results)
     return results.single()
+}
+
+/**
+ * O texto aparece inteiro: nenhuma linha passa da largura do nó, a altura não cortou nada, não há limite de
+ * linhas nem reticências, e a última linha termina no fim do texto. O `hasVisualOverflow` lido pela semântica
+ * não serve aqui: num `Text` simples, ele compara a largura máxima do parágrafo com a largura medida do texto.
+ */
+fun assertTextIsWhole(layout: TextLayoutResult, text: String) {
+    assertFalse(layout.didOverflowHeight, "$text foi cortado na altura")
+    assertFalse(layout.multiParagraph.didExceedMaxLines, "$text passou do limite de linhas")
+    for (line in 0 until layout.lineCount) {
+        assertFalse(layout.isLineEllipsized(line), "$text tem reticências na linha $line")
+        assertTrue(layout.getLineRight(line) <= layout.size.width + 1f, "$text passou da largura na linha $line")
+    }
+    assertEquals(text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true), "$text não terminou")
 }

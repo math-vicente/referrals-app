@@ -10,9 +10,11 @@ import dev.mathvicente.referrals.domain.ReferralCalendar
 import dev.mathvicente.referrals.domain.ReferralsRepository
 import dev.mathvicente.referrals.domain.usecase.CalculateReferralsSummaryUseCase
 import dev.mathvicente.referrals.domain.usecase.FilterReferralsUseCase
+import dev.mathvicente.referrals.domain.usecase.GetReferralByIdUseCase
 import dev.mathvicente.referrals.domain.usecase.GetReferralsUseCase
 import dev.mathvicente.referrals.domain.usecase.GroupReferralsByDayUseCase
 import dev.mathvicente.referrals.domain.usecase.HasReferralTodayUseCase
+import dev.mathvicente.referrals.presentation.detail.ReferralDetailViewModel
 import dev.mathvicente.referrals.presentation.format.DateFormatter
 import dev.mathvicente.referrals.presentation.format.MoneyFormatter
 import dev.mathvicente.referrals.presentation.referrals.ReferralsViewModel
@@ -49,6 +51,23 @@ class AppContainer(
         groupReferralsByDay = GroupReferralsByDayUseCase(calendar),
         calculateSummary = CalculateReferralsSummaryUseCase(),
         hasReferralToday = HasReferralTodayUseCase(calendar),
+        moneyFormatter = moneyFormatter,
+        dateFormatter = dateFormatter,
+        shareLauncher = shareLauncher,
+        shareMessages = shareMessages,
+        partnerLink = partnerLink,
+        analytics = analytics,
+    )
+
+    /**
+     * Um ViewModel novo por abertura do detalhe da indicação [id], com o olho da lista em [valuesHidden] (RF-34).
+     * Usa o MESMO [repository] da lista: o detalhe acha a indicação na lista já carregada.
+     */
+    fun referralDetailViewModel(id: String, valuesHidden: Boolean): ReferralDetailViewModel = ReferralDetailViewModel(
+        id = id,
+        valuesHidden = valuesHidden,
+        getReferralById = GetReferralByIdUseCase(repository),
+        calendar = calendar,
         moneyFormatter = moneyFormatter,
         dateFormatter = dateFormatter,
         shareLauncher = shareLauncher,

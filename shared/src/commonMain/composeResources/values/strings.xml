@@ -89,6 +89,28 @@
     <string name="retry">Tentar novamente</string>
     <string name="clear_filters">Limpar filtros</string>
 
+    <!-- Detalhe (UI-002) -->
+    <string name="detail_product">Produto</string>
+    <string name="detail_channel">Canal</string>
+    <string name="detail_payment_method">Forma de pagamento</string>
+    <string name="detail_created_at">Data da indicação</string>
+    <string name="detail_date_time">%1$s às %2$s</string>
+    <string name="a11y_detail_row">%1$s, %2$s</string>
+    <string name="a11y_detail_status_amount">%1$s, %2$s</string>
+    <string name="detail_loading">Carregando indicação</string>
+    <string name="phase_title">Em que fase está</string>
+    <string name="resend_link">Reenviar link ao cliente</string>
+    <string name="not_found_title">Não encontramos esta indicação.</string>
+    <string name="back_to_list">Voltar para a lista</string>
+
+    <!-- Fases (RN-18), uma por ReferralGuidance -->
+    <string name="phase_commission_confirmed">Comissão confirmada. Você não precisa fazer nada.</string>
+    <string name="phase_awaiting_customer">O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir.</string>
+    <string name="phase_under_review">Estamos verificando esta indicação. Você não precisa fazer nada agora.</string>
+    <string name="phase_sale_reversed">A venda foi desfeita, e a comissão foi cancelada.</string>
+    <string name="phase_criteria_not_met">A indicação não atendeu aos critérios do programa.</string>
+    <string name="phase_status_updating">O status está em atualização. Volte mais tarde.</string>
+
     <!-- Mensagens de compartilhamento (UI-001, UI-002) -->
     <string name="share_message_partner">Conheça e contrate pelo meu link: %1$s</string>
     <string name="share_message_customer">Oi, %1$s! Segue o link para concluir sua contratação: %2$s</string>

@@ -24,7 +24,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.mathvicente.referrals.domain.PaymentMethod
@@ -34,7 +33,6 @@ import dev.mathvicente.referrals.ui.components.StatusTag
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** A acessibilidade da lista (REQ-004, UI-001), sobre o [ReferralsContent] sem estado. */
@@ -152,21 +150,6 @@ class ReferralsAccessibilityTest {
         ).forEach { target ->
             target.assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         }
-    }
-
-    /**
-     * O texto aparece inteiro: nenhuma linha passa da largura do nó, a altura não cortou nada, não há limite de
-     * linhas nem reticências, e a última linha termina no fim do texto. O `hasVisualOverflow` lido pela semântica
-     * não serve aqui: num `Text` simples, ele compara a largura máxima do parágrafo com a largura medida do texto.
-     */
-    private fun assertTextIsWhole(layout: TextLayoutResult, text: String) {
-        assertFalse(layout.didOverflowHeight, "$text foi cortado na altura")
-        assertFalse(layout.multiParagraph.didExceedMaxLines, "$text passou do limite de linhas")
-        for (line in 0 until layout.lineCount) {
-            assertFalse(layout.isLineEllipsized(line), "$text tem reticências na linha $line")
-            assertTrue(layout.getLineRight(line) <= layout.size.width + 1f, "$text passou da largura na linha $line")
-        }
-        assertEquals(text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true), "$text não terminou")
     }
 
     /** Apoio a CA-24 (RF-24): o resumo é uma live region educada, anunciada quando um filtro muda. */

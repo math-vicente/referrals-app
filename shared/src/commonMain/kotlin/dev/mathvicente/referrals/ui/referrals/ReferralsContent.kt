@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -62,7 +64,7 @@ import referrals.shared.generated.resources.share_my_link
  *
  * A barra e os filtros ficam fixos no topo. O resumo, a missão e os grupos do dia rolam juntos.
  * [openSheet] é a folha aberta, guardada pela [ReferralsScreen]: o toque numa opção chama o filtro e
- * [onDismissSheet] (RF-09).
+ * [onDismissSheet] (RF-09). [listState] é a rolagem da lista, guardada pela [ReferralsScreen] (RF-35).
  */
 @Composable
 fun ReferralsContent(
@@ -79,6 +81,7 @@ fun ReferralsContent(
     onItemClick: (id: String) -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val colors = ReferralsTheme.colors
     val filterBar: @Composable (enabled: Boolean) -> Unit = { enabled ->
@@ -147,6 +150,7 @@ fun ReferralsContent(
                         isDailyMissionVisible = state.isDailyMissionVisible,
                         onShareFromMission = { onShareLink(SharePlacement.DAILY_MISSION) },
                         onItemClick = onItemClick,
+                        listState = listState,
                     )
                 }
             }
@@ -183,9 +187,10 @@ private fun LoadedList(
     isDailyMissionVisible: Boolean,
     onShareFromMission: () -> Unit,
     onItemClick: (String) -> Unit,
+    listState: LazyListState,
 ) {
     val dimens = ReferralsTheme.dimens
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         item(key = "summary") {
             WhiteArea {
                 SummaryCard(summary = summary, hidden = valuesHidden)

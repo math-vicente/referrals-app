@@ -17,6 +17,7 @@ Decide o que testar em cada camada, com que ferramentas e onde os testes rodam.
   - cobre as transições Carregando → Com conteúdo, Carregando → Erro → nova tentativa → Com conteúdo e filtro → Sem resultado → "Limpar filtros" → Com conteúdo;
   - cobre também o olho, o compartilhamento e os eventos.
 - **UI:** usa `runComposeUiTest` sobre os `Content` sem estado. Cobre os estados, os filtros, a missão, o detalhe e a semântica de acessibilidade.
+- **Navegação (integração):** roda o `NavHost` real com ViewModels reais, montados pelas fixtures. A fonte, o compartilhamento, o analytics e os formatadores são fakes escritos à mão, e o relógio é fixo. Prova que o ViewModel fica preso à entrada da pilha e que a rota leva o `id` e o olho (CA-44, CA-50, RF-35). Ver o [system-design](../system-design.md), Testes.
 - **Formatadores:** os mesmos casos pt-BR e en-US em `androidHostTest` e `iosTest`.
 - **Ferramentas:**
   - os fakes são escritos à mão (fonte, repositório, `ShareLauncher`, `AnalyticsTracker` e formatadores), sem biblioteca de mock;
@@ -32,4 +33,5 @@ Decide o que testar em cada camada, com que ferramentas e onde os testes rodam.
 ## Consequências
 - Os critérios de aceite viram testes com nome rastreável.
 - O iOS é provado pelos mesmos testes comuns.
+- Os testes de navegação dependem da API dos ViewModels e esperam o estado com `waitUntil`. Por isso, ficam poucos, só para o que apenas a integração prova.
 - A configuração dos testes de UI comuns no Android é o maior risco de setup. O primeiro passo do [plan.md](../../delivery/plan.md) valida essa configuração.

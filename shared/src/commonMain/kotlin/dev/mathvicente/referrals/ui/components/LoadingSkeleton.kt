@@ -45,11 +45,11 @@ fun LoadingSkeleton(modifier: Modifier = Modifier) {
             },
     ) {
         Box(modifier = Modifier.fillMaxWidth().background(colors.surface).padding(dimens.space.lg)) {
-            Block(width = null, height = SUMMARY_HEIGHT, shape = RoundedCornerShape(dimens.radius.card))
+            SkeletonBlock(width = null, height = SUMMARY_HEIGHT, shape = RoundedCornerShape(dimens.radius.card))
         }
         Column(modifier = Modifier.fillMaxWidth().background(colors.background)) {
             Box(modifier = Modifier.padding(start = dimens.space.lg, top = dimens.space.lg, bottom = dimens.space.sm)) {
-                Block(width = 160.dp, height = 16.dp)
+                SkeletonBlock(width = 160.dp, height = 16.dp)
             }
             repeat(3) {
                 Row(
@@ -63,12 +63,12 @@ fun LoadingSkeleton(modifier: Modifier = Modifier) {
                     Box(modifier = Modifier.size(40.dp).background(colors.skeleton, CircleShape))
                     Column(verticalArrangement = Arrangement.spacedBy(dimens.space.sm), modifier = Modifier.weight(1f)) {
                         Row {
-                            Block(width = 120.dp, height = 18.dp)
+                            SkeletonBlock(width = 120.dp, height = 18.dp)
                             Spacer(Modifier.weight(1f))
-                            Block(width = 72.dp, height = 18.dp)
+                            SkeletonBlock(width = 72.dp, height = 18.dp)
                         }
-                        Block(width = 96.dp, height = 14.dp)
-                        Block(width = 112.dp, height = 14.dp)
+                        SkeletonBlock(width = 96.dp, height = 14.dp)
+                        SkeletonBlock(width = 112.dp, height = 14.dp)
                     }
                 }
             }
@@ -76,8 +76,9 @@ fun LoadingSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
+/** Um bloco estático do skeleton, comum às duas telas. Sem [width], ocupa a largura toda. */
 @Composable
-private fun Block(width: Dp?, height: Dp, shape: RoundedCornerShape = RoundedCornerShape(4.dp)) {
+internal fun SkeletonBlock(width: Dp?, height: Dp, shape: RoundedCornerShape = RoundedCornerShape(4.dp)) {
     val size = if (width == null) Modifier.fillMaxWidth() else Modifier.width(width)
     Box(modifier = size.height(height).background(ReferralsTheme.colors.skeleton, shape))
 }

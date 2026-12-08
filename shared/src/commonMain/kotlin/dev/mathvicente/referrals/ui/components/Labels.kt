@@ -3,6 +3,7 @@ package dev.mathvicente.referrals.ui.components
 import dev.mathvicente.referrals.domain.PaymentMethod
 import dev.mathvicente.referrals.domain.PeriodFilter
 import dev.mathvicente.referrals.domain.ReferralChannel
+import dev.mathvicente.referrals.domain.ReferralGuidance
 import dev.mathvicente.referrals.domain.ReferralStatus
 import dev.mathvicente.referrals.domain.StatusFilter
 import org.jetbrains.compose.resources.DrawableResource
@@ -30,6 +31,12 @@ import referrals.shared.generated.resources.period_phrase_last_30_days
 import referrals.shared.generated.resources.period_phrase_last_90_days
 import referrals.shared.generated.resources.period_phrase_previous_month
 import referrals.shared.generated.resources.period_previous_month
+import referrals.shared.generated.resources.phase_awaiting_customer
+import referrals.shared.generated.resources.phase_commission_confirmed
+import referrals.shared.generated.resources.phase_criteria_not_met
+import referrals.shared.generated.resources.phase_sale_reversed
+import referrals.shared.generated.resources.phase_status_updating
+import referrals.shared.generated.resources.phase_under_review
 import referrals.shared.generated.resources.status_all
 import referrals.shared.generated.resources.status_in_review
 import referrals.shared.generated.resources.status_invalid
@@ -115,6 +122,17 @@ val PaymentMethod.label: StringResource
         PaymentMethod.BOLETO -> Res.string.payment_boleto
         PaymentMethod.CARD -> Res.string.payment_card
         PaymentMethod.UNKNOWN -> Res.string.payment_unknown
+    }
+
+/** O texto da fase, no bloco "Em que fase está" do detalhe (RN-18). */
+val ReferralGuidance.text: StringResource
+    get() = when (this) {
+        ReferralGuidance.COMMISSION_CONFIRMED -> Res.string.phase_commission_confirmed
+        ReferralGuidance.AWAITING_CUSTOMER -> Res.string.phase_awaiting_customer
+        ReferralGuidance.UNDER_REVIEW -> Res.string.phase_under_review
+        ReferralGuidance.SALE_REVERSED -> Res.string.phase_sale_reversed
+        ReferralGuidance.CRITERIA_NOT_MET -> Res.string.phase_criteria_not_met
+        ReferralGuidance.STATUS_UPDATING -> Res.string.phase_status_updating
     }
 
 /** O ícone da forma de pagamento; o desconhecido tem um ícone neutro (data-source.md). */

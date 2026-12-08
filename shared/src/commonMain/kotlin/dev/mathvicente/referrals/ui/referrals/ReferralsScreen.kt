@@ -1,5 +1,6 @@
 package dev.mathvicente.referrals.ui.referrals
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,17 +15,21 @@ import dev.mathvicente.referrals.ui.components.FilterSheetKind
  * interação a uma função dele. Guarda só a folha de filtro aberta, que é estado de UI (system-design).
  * A UI nunca dispara evento de analytics: o ViewModel dispara.
  *
- * [onItemClick] abre o detalhe (RF-06), ligado pela navegação. [onBack] é o destino da seta voltar;
- * sem destino, a tela é a raiz e não tem seta.
+ * [onItemClick] abre o detalhe (RF-06, RF-30), ligado pela navegação, com o olho atual: o detalhe respeita
+ * o olho da lista (RF-34). [onBack] é o destino da seta voltar; sem destino, a tela é a raiz e não tem seta.
+ *
+ * A posição da lista fica num `LazyListState` guardado aqui, salvo com a entrada da pilha: voltar do detalhe
+ * mantém a rolagem (RF-35).
  */
 @Composable
 fun ReferralsScreen(
     viewModel: ReferralsViewModel,
-    onItemClick: (id: String) -> Unit,
+    onItemClick: (id: String, valuesHidden: Boolean) -> Unit,
     onBack: (() -> Unit)?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var openSheet by rememberSaveable { mutableStateOf<FilterSheetKind?>(null) }
+    val listState = rememberLazyListState()
 
     ReferralsContent(
         state = state,
@@ -37,7 +42,8 @@ fun ReferralsScreen(
         onToggleValues = viewModel::toggleValuesVisibility,
         onRetry = viewModel::retry,
         onShareLink = viewModel::shareLink,
-        onItemClick = onItemClick,
+        onItemClick = { id -> onItemClick(id, state.areValuesHidden) },
         onBack = onBack,
+        listState = listState,
     )
 }

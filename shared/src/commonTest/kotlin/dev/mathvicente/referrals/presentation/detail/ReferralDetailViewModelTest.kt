@@ -93,7 +93,10 @@ class ReferralDetailViewModelTest {
         assertTrue(analytics.events.isEmpty())
     }
 
-    /** CA-57 (RN-19, RN-20): o reenvio em Pendente compartilha a mensagem ao cliente com o primeiro nome e registra `placement=detail`. */
+    /**
+     * CA-57 (RN-19, RN-20): o reenvio em Pendente compartilha a mensagem ao cliente com o primeiro nome e registra
+     * `placement=detail`. Também prova CA-48: a mensagem leva o link do parceiro, e nenhum valor em dinheiro.
+     */
     @Test
     fun givenPending_whenResendingLink_thenSharesCustomerMessageAndTracksDetail() = viewModelTest {
         val share = FakeShareLauncher()

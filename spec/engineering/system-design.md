@@ -107,6 +107,14 @@ sealed interface ReferralsContent {
   - `ReferralsRoute`;
   - `ReferralDetailRoute(id: String, valuesHidden: Boolean)`.
 - A lista fica na pilha enquanto o detalhe está aberto. Por isso, voltar mantém os filtros, o olho e a rolagem.
+- O `ReferralsNavHost`, no pacote `ui/navigation`, recebe uma fábrica de ViewModel para cada rota e não conhece o `AppContainer`. O `App` liga as fábricas ao container.
+- Cada ViewModel é criado com `viewModel { }` dentro da sua rota e fica preso à entrada da pilha:
+  - o da lista sobrevive enquanto o detalhe está aberto;
+  - cada abertura do detalhe cria um `ReferralDetailViewModel` novo, limpo quando o detalhe sai da pilha;
+  - quando a entrada da lista sai da pilha, o ViewModel dela é limpo, e a próxima entrada abre com os valores visíveis (RN-16).
+- A `ReferralsScreen` expõe `onItemClick(id, valuesHidden)`, com o olho do seu estado. O `ReferralsContent` só conhece o `id`.
+- A posição de rolagem é um `LazyListState` guardado pela `ReferralsScreen`, salvo com a entrada da pilha, e passado ao `ReferralsContent`.
+- **Voltar:** a seta e "Voltar para a lista" voltam à lista na pilha. O botão e o gesto de voltar do Android, e o gesto da borda do iOS, são tratados pelo próprio `NavHost`. As transições são as padrão da biblioteca.
 
 ## Plataforma
 | Interface | Android (`androidMain`) | iOS (`iosMain`) |
@@ -150,6 +158,9 @@ As versões ficam só em `gradle/libs.versions.toml`. O Android exige no mínimo
 | ViewModel | estados, filtros, olho, compartilhamento e eventos, com fakes e relógio fixo | `commonTest` |
 | Formatadores | pt-BR e en-US, com os mesmos casos | `androidHostTest` e `iosTest` |
 | UI | estados, filtros, missão, detalhe e semântica, sobre os `Content` sem estado | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |
+| Navegação (integração) | abrir o detalhe e voltar com os filtros, o olho e a rolagem (CA-44, CA-50, RF-35), sobre o `ReferralsNavHost` | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |
+
+- **Por que integração:** os testes de navegação usam ViewModels reais, montados pelas fixtures de `commonTest` com fakes, use cases reais e relógio fixo, sem o `AppContainer`. O risco desses CA é o escopo do ViewModel na entrada da pilha. Um estado montado à mão fora do `NavHost` não provaria esse escopo.
 
 ## Comandos
 | Ação | Comando |
