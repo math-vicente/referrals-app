@@ -16,7 +16,7 @@ A tela vai de cima para baixo. A área branca tem a barra, os filtros, o resumo 
 │ └──────────────────────────────────────────┘ │
 │ ┌──────────────────────────────────────────┐ │
 │ │ 🎯 Missão do dia                          │ │ só sem indicação hoje (RN-17)
-│ │ Você ainda não indicou ninguém hoje…      │ │
+│ │ Compartilhe seu link e faça sua primeira… │ │
 │ │ [ Compartilhar meu link ]                 │ │
 │ └──────────────────────────────────────────┘ │
 │░HOJE, 12 DE MARÇO DE 2026░░░░░░░░░░░░░░░░░░░░│ cabeçalho do dia, caixa alta só visual
@@ -56,7 +56,7 @@ A tela vai de cima para baixo. A área branca tem a barra, os filtros, o resumo 
 | forma de pagamento (leitor de tela) | Boleto · Cartão · Forma de pagamento não informada |
 | nome ausente | Nome não informado |
 | valor oculto | R$ •••• (leitor de tela: valor oculto) |
-| missão do dia | Missão do dia · Você ainda não indicou ninguém hoje. Compartilhe seu link e comece o dia somando comissão. |
+| missão do dia | Missão do dia · Compartilhe seu link e faça sua primeira indicação hoje. |
 | Sem indicações | Sua primeira indicação começa aqui · Compartilhe seu link com um cliente. Quando ele contratar, você acompanha tudo por aqui e vê quanto vai receber. |
 | botão de compartilhar | Compartilhar meu link |
 | Sem resultado | Nenhuma indicação encontrada · só com período: "Não há indicações {período na frase}." · com status: "Não há indicações com status {status} {período na frase}." O status usa o rótulo do chip ("Pendente") |

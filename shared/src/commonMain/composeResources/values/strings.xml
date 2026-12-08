@@ -72,7 +72,7 @@
 
     <!-- Missão do dia (RN-17) -->
     <string name="mission_title">Missão do dia</string>
-    <string name="mission_body">Você ainda não indicou ninguém hoje. Compartilhe seu link e comece o dia somando comissão.</string>
+    <string name="mission_body">Compartilhe seu link e faça sua primeira indicação hoje.</string>
 
     <!-- Estados (RN-21) -->
     <string name="empty_title">Sua primeira indicação começa aqui</string>
