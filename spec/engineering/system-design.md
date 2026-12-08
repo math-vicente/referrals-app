@@ -26,7 +26,8 @@ shared/
     │   ├── domain/         modelos, ReferralsRepository, AnalyticsTracker, ReferralCalendar, use cases
     │   ├── presentation/   ViewModels, UiState, formatadores (interfaces), ShareLauncher e ShareMessages (interfaces)
     │   ├── ui/             telas, componentes, tema e tokens, navegação
-    │   ├── debug/          DebugScenario e a lista de cenários
+    │   │   └── debug/      a lista de cenários e a navegação de debug (só no debug)
+    │   ├── debug/          DebugScenario, o relógio fixo e os decoradores da fonte
     │   └── di/             AppContainer
     ├── commonMain/composeResources/   files/statements.json, values/strings.xml, drawable/
     ├── androidMain/        formatadores e ShareLauncher
@@ -100,7 +101,8 @@ sealed interface ReferralsContent {
 - O `AppContainer` fica em `commonMain` e recebe do host os formatadores, o `ShareLauncher` e a `AnalyticsPlatform`. Cada plataforma tem uma função de fábrica, sem `expect`/`actual`:
   - `androidAppContainer(context)`, em `androidMain`, passa o `applicationContext` ao `AndroidShareLauncher` e usa `AnalyticsPlatform.ANDROID`;
   - `iosAppContainer()`, em `iosMain`, usa `AnalyticsPlatform.IOS`.
-- O relógio e o fuso são parâmetros do `AppContainer`, com o relógio do sistema como padrão. Até o passo 7, o app usa o relógio real, e com ele "Mês atual" fica vazio com os dados de exemplo. Os cenários de debug trocam o relógio pelo mesmo parâmetro.
+- A fonte, o relógio e o fuso são parâmetros do `AppContainer`. Os padrões são o arquivo real, o relógio do sistema e o fuso do sistema, e são o que o release usa. Com o relógio real, "Mês atual" fica vazio com os dados de exemplo. Os cenários de debug trocam a fonte e o relógio por esses mesmos parâmetros.
+- Cada fábrica tem uma sobrecarga com o cenário: `androidAppContainer(context, scenario)` e `iosAppContainer(scenario)`. Ela monta o container com a fonte, o relógio e o fuso do cenário. As fábricas sem cenário servem ao release.
 
 ## Navegação
 - O app usa Navigation Compose multiplataforma, com 2 rotas tipadas (`@Serializable`):
@@ -115,6 +117,8 @@ sealed interface ReferralsContent {
 - A `ReferralsScreen` expõe `onItemClick(id, valuesHidden)`, com o olho do seu estado. O `ReferralsContent` só conhece o `id`.
 - A posição de rolagem é um `LazyListState` guardado pela `ReferralsScreen`, salvo com a entrada da pilha, e passado ao `ReferralsContent`.
 - **Voltar:** a seta e "Voltar para a lista" voltam à lista na pilha. O botão e o gesto de voltar do Android, e o gesto da borda do iOS, são tratados pelo próprio `NavHost`. As transições são as padrão da biblioteca.
+- **Seta da lista:** o `ReferralsNavHost` recebe `onBack` opcional e o repassa à `ReferralsScreen`. No release, ele vem nulo, e a lista é a raiz, sem seta.
+- **Debug:** a navegação de debug, em `ui/debug`, envolve a feature com um `NavHost` próprio e as rotas `DebugScenariosRoute` e `DebugScenarioRoute(scenarioName)`. As 2 rotas da feature não mudam. Ver Cenários de debug.
 
 ## Plataforma
 | Interface | Android (`androidMain`) | iOS (`iosMain`) |
@@ -140,8 +144,19 @@ As capacidades nativas entram por interface, e não por `expect`/`actual`. Assim
 | Erro e depois sucesso | falha na 1ª leitura | 12/03/2026 12:00 |
 | Carregamento lento | atraso de 2 s | 12/03/2026 12:00 |
 
-- As fontes de cenário são decoradores pequenos de `ReferralsDataSource`. A feature não tem nenhum `if` de cenário.
-- O host informa se é debug. O Android usa a flag de app depurável, e o iOS usa `#if DEBUG` no Swift. No debug, o app abre a lista de cenários, e a seta voltar da Tela de Indicações dos Parceiros retorna a ela. No release, o app abre direto a Tela de Indicações dos Parceiros.
+- As fontes de cenário são pequenas, em `debug/`, e a feature não tem nenhum `if` de cenário:
+  - **lista vazia:** `EmptyReferralsDataSource` devolve `[]` e não lê o arquivo;
+  - **falha na 1ª leitura:** `FailOnceReferralsDataSource` decora o arquivo real. A 1ª leitura de cada instância falha, e as outras leem o arquivo;
+  - **atraso de 2 s:** `DelayedReferralsDataSource` decora o arquivo real. Toda leitura espera 2 s com `delay` de coroutine, testável com tempo virtual.
+- O relógio fixo de cada cenário fica em `debug/`, sem depender do relógio de teste.
+- O host informa se é debug. O Android usa a flag de app depurável (`ApplicationInfo.FLAG_DEBUGGABLE`), e o iOS usa `#if DEBUG` no Swift e chama `MainViewController(isDebug)`.
+  - No debug, o app abre a lista de cenários (`DebugApp`, em `ui/debug`), e a seta voltar da Tela de Indicações dos Parceiros retorna a ela. O voltar do sistema também retorna.
+  - No release, o app abre direto a Tela de Indicações dos Parceiros (`App`), sem seta.
+- **Um container por entrada:** cada entrada num cenário cria um `AppContainer` novo, com a fonte, o repositório e o relógio do cenário. Ele fica num `ViewModel` preso à entrada de `DebugScenarioRoute`, que é o dono do `NavHost` da feature.
+  - Voltar à lista de cenários limpa o container e os ViewModels da lista e do detalhe.
+  - Entrar de novo abre com os valores visíveis (RN-16) e repete o cenário do início: no Erro e depois sucesso, a 1ª leitura falha de novo.
+- O código de debug entra no binário de release, porque o `shared` é uma biblioteca só. Ele não é alcançável: só o host de debug chama `DebugApp`.
+- Os textos e a acessibilidade da lista de cenários ficam na [UI-001](../design/UI-001-referrals.md), Lista de cenários.
 
 ## Bibliotecas
 As versões ficam só em `gradle/libs.versions.toml`. O Android exige no mínimo a API 26, porque o `kotlinx-datetime` e o `DateTimeFormatter` usam `java.time`, sem desugaring.
@@ -159,6 +174,8 @@ As versões ficam só em `gradle/libs.versions.toml`. O Android exige no mínimo
 | Formatadores | pt-BR e en-US, com os mesmos casos | `androidHostTest` e `iosTest` |
 | UI | estados, filtros, missão, detalhe e semântica, sobre os `Content` sem estado | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |
 | Navegação (integração) | abrir o detalhe e voltar com os filtros, o olho e a rolagem (CA-44, CA-50, RF-35), sobre o `ReferralsNavHost` | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |
+| Cenários de debug | cada cenário define a fonte, o relógio e o fuso, e abre no estado certo, com ViewModel real e tempo virtual | `commonTest`: JVM e simulador iOS |
+| Cenários de debug (integração) | a lista de cenários, a seta voltar e um container novo por entrada (CA-10), sobre o `DebugApp` com o `AppContainer` real e fontes falsas | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |
 
 - **Por que integração:** os testes de navegação usam ViewModels reais, montados pelas fixtures de `commonTest` com fakes, use cases reais e relógio fixo, sem o `AppContainer`. O risco desses CA é o escopo do ViewModel na entrada da pilha. Um estado montado à mão fora do `NavHost` não provaria esse escopo.
 

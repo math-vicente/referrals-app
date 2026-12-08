@@ -3,8 +3,15 @@ package dev.mathvicente.referrals
 import androidx.compose.ui.window.ComposeUIViewController
 import dev.mathvicente.referrals.di.iosAppContainer
 import dev.mathvicente.referrals.ui.App
+import dev.mathvicente.referrals.ui.debug.DebugApp
 
-/** O ponto de entrada do host iOS: cria o container uma vez, por controlador. */
-fun MainViewController() = iosAppContainer().let { container ->
-    ComposeUIViewController { App(container) }
+/**
+ * O ponto de entrada do host iOS. O Swift informa [isDebug] pelo `#if DEBUG` (system-design, Cenários de debug).
+ * No debug, o app abre a lista de cenários, e cada entrada num cenário cria o seu container. No release, o
+ * container é criado uma vez, por controlador, e a Tela de Indicações dos Parceiros é a raiz.
+ */
+fun MainViewController(isDebug: Boolean) = if (isDebug) {
+    ComposeUIViewController { DebugApp(containerFor = ::iosAppContainer) }
+} else {
+    iosAppContainer().let { container -> ComposeUIViewController { App(container) } }
 }

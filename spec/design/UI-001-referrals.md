@@ -1,7 +1,7 @@
 # UI-001: lista da Tela de Indicações dos Parceiros
 
 ## Objetivo
-Define a anatomia, os estados, os textos pt-BR, os tokens e os componentes da lista de indicações. Este arquivo é o dono dos tokens e dos componentes comuns (`StatusTag`, `MoneyText`). O detalhe está na [UI-002](UI-002-referral-detail.md).
+Define a anatomia, os estados, os textos pt-BR, os tokens e os componentes da lista de indicações, e a lista de cenários do debug. Este arquivo é o dono dos tokens e dos componentes comuns (`StatusTag`, `MoneyText`). O detalhe está na [UI-002](UI-002-referral-detail.md).
 
 ## Anatomia
 A tela vai de cima para baixo. A área branca tem a barra, os filtros, o resumo e a missão. A área cinza tem a lista.
@@ -106,6 +106,40 @@ Os valores ficam no código, só em tema claro, tirados do layout de referência
 - **Contraste:** texto ≥ 4,5:1; ícones, bordas e tags ≥ 3:1 com o fundo.
 - **Fonte 200%:** os textos quebram linha e nunca são cortados. O resumo empilha as duas colunas. No item, o valor e a tag descem para baixo do nome quando não cabem.
 - **Movimento:** o skeleton é estático. Nenhuma informação depende de animação.
+
+## Lista de cenários (só no debug)
+É a primeira tela do build de debug. Ela escolhe o cenário com que a Tela de Indicações dos Parceiros abre. Os cenários estão no [system-design](../engineering/system-design.md), Cenários de debug. A lista não existe no release.
+
+```
+┌──────────────────────────────────────────────┐
+│             Cenários de debug                │ barra: título, sem seta (a lista é a raiz)
+│ Escolha um cenário para abrir a Tela de…     │ abertura
+│ ┌──────────────────────────────────────────┐ │
+│ │ Padrão                                 › │ │ nome
+│ │ Arquivo real. Hoje é 12/03/2026.         │ │ descrição
+│ └──────────────────────────────────────────┘ │
+│ … um cartão por cenário, na ordem da tabela  │
+└──────────────────────────────────────────────┘
+```
+
+| Chave | Texto |
+|---|---|
+| título | Cenários de debug |
+| abertura | Escolha um cenário para abrir a Tela de Indicações dos Parceiros. O fuso é o de São Paulo. |
+| Padrão | Padrão · Arquivo real. Hoje é 12/03/2026. |
+| Sem indicação hoje | Sem indicação hoje · Arquivo real. Hoje é 15/06/2026. |
+| Primeira vez | Primeira vez · Nenhuma indicação. Hoje é 12/03/2026. |
+| Erro e depois sucesso | Erro e depois sucesso · A primeira leitura falha. Tentar novamente carrega a lista. Hoje é 12/03/2026. |
+| Carregamento lento | Carregamento lento · A leitura demora 2 segundos. Hoje é 12/03/2026. |
+| linha (leitor de tela) | {nome}. {descrição} |
+
+- A data da descrição é texto fixo e não passa pelo formatador. Ela repete o relógio do cenário.
+- Usa os mesmos tokens e a `ReferralsTopBar`, sem seta. Não há componente comum novo.
+- **Acessibilidade:**
+  - o título é heading;
+  - cada linha é um só foco, lido como "{nome}. {descrição}", com papel de botão e alvo de pelo menos 48 dp;
+  - a ordem de leitura é título → abertura → linhas;
+  - com a fonte em 200%, os textos quebram linha, nunca são cortados, e a lista rola.
 
 ## Fora de escopo
 - Modo escuro.

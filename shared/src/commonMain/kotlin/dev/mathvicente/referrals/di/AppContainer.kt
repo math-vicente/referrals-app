@@ -2,6 +2,7 @@ package dev.mathvicente.referrals.di
 
 import dev.mathvicente.referrals.data.AnalyticsPlatform
 import dev.mathvicente.referrals.data.ConsoleAnalyticsTracker
+import dev.mathvicente.referrals.data.ReferralsDataSource
 import dev.mathvicente.referrals.data.ReferralsRepositoryImpl
 import dev.mathvicente.referrals.data.ResourceReferralsDataSource
 import dev.mathvicente.referrals.domain.AnalyticsTracker
@@ -25,7 +26,8 @@ import kotlinx.datetime.TimeZone
 
 /**
  * Monta as dependências à mão (system-design, Montagem de dependências). É o único lugar que conhece o
- * relógio e o fuso do sistema: o padrão é o relógio real, e os cenários de debug (passo 7) trocam [clock].
+ * relógio e o fuso do sistema. Os padrões de [dataSource], [clock] e [timeZone] são os do release: o arquivo
+ * real, o relógio real e o fuso do aparelho. Os cenários de debug trocam só esses três parâmetros.
  * As capacidades nativas chegam do host, pelas fábricas de `androidMain` e `iosMain`.
  */
 class AppContainer(
@@ -33,6 +35,7 @@ class AppContainer(
     private val dateFormatter: DateFormatter,
     private val shareLauncher: ShareLauncher,
     analyticsPlatform: AnalyticsPlatform,
+    dataSource: ReferralsDataSource = ResourceReferralsDataSource(),
     clock: Clock = Clock.System,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ) {
@@ -40,7 +43,7 @@ class AppContainer(
     private val partnerLink = PartnerLink("https://example.com/indique/parceiro-demo")
 
     private val calendar = ReferralCalendar(clock, timeZone)
-    private val repository: ReferralsRepository = ReferralsRepositoryImpl(ResourceReferralsDataSource())
+    private val repository: ReferralsRepository = ReferralsRepositoryImpl(dataSource)
     private val analytics: AnalyticsTracker = ConsoleAnalyticsTracker(analyticsPlatform)
     private val shareMessages = ResourceShareMessages()
 

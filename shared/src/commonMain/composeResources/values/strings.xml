@@ -115,4 +115,19 @@
     <string name="share_message_partner">Conheça e contrate pelo meu link: %1$s</string>
     <string name="share_message_customer">Oi, %1$s! Segue o link para concluir sua contratação: %2$s</string>
     <string name="share_message_customer_no_name">Oi! Segue o link para concluir sua contratação: %1$s</string>
+
+    <!-- Lista de cenários, só no debug (UI-001, Lista de cenários) -->
+    <string name="debug_scenarios_title">Cenários de debug</string>
+    <string name="debug_scenarios_intro">Escolha um cenário para abrir a Tela de Indicações dos Parceiros. O fuso é o de São Paulo.</string>
+    <string name="debug_scenario_default">Padrão</string>
+    <string name="debug_scenario_default_description">Arquivo real. Hoje é 12/03/2026.</string>
+    <string name="debug_scenario_no_referral_today">Sem indicação hoje</string>
+    <string name="debug_scenario_no_referral_today_description">Arquivo real. Hoje é 15/06/2026.</string>
+    <string name="debug_scenario_first_time">Primeira vez</string>
+    <string name="debug_scenario_first_time_description">Nenhuma indicação. Hoje é 12/03/2026.</string>
+    <string name="debug_scenario_error_then_success">Erro e depois sucesso</string>
+    <string name="debug_scenario_error_then_success_description">A primeira leitura falha. Tentar novamente carrega a lista. Hoje é 12/03/2026.</string>
+    <string name="debug_scenario_slow_loading">Carregamento lento</string>
+    <string name="debug_scenario_slow_loading_description">A leitura demora 2 segundos. Hoje é 12/03/2026.</string>
+    <string name="a11y_debug_scenario">%1$s. %2$s</string>
 </resources>

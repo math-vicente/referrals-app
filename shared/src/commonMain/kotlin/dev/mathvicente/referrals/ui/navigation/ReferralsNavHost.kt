@@ -21,19 +21,23 @@ import dev.mathvicente.referrals.ui.referrals.ReferralsScreen
  *
  * A seta e o "Voltar para a lista" voltam até a lista; um toque duplo nunca tira a lista da pilha. O voltar
  * do sistema (Android) e o gesto da borda (iOS) são tratados pelo próprio [NavHost].
+ *
+ * [onBack] é o destino da seta voltar da lista, dado por quem envolve a feature. Sem destino, a lista é a raiz e
+ * não tem seta (UI-001, Anatomia).
  */
 @Composable
 fun ReferralsNavHost(
     referralsViewModel: () -> ReferralsViewModel,
     referralDetailViewModel: (ReferralDetailRoute) -> ReferralDetailViewModel,
     navController: NavHostController = rememberNavController(),
+    onBack: (() -> Unit)? = null,
 ) {
     NavHost(navController = navController, startDestination = ReferralsRoute) {
         composable<ReferralsRoute> {
             ReferralsScreen(
                 viewModel = viewModel { referralsViewModel() },
                 onItemClick = { id, valuesHidden -> navController.navigate(ReferralDetailRoute(id, valuesHidden)) },
-                onBack = null,
+                onBack = onBack,
             )
         }
         composable<ReferralDetailRoute> { entry ->
