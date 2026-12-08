@@ -1,0 +1,59 @@
+package dev.mathvicente.referrals.di
+
+import dev.mathvicente.referrals.data.AnalyticsPlatform
+import dev.mathvicente.referrals.data.ConsoleAnalyticsTracker
+import dev.mathvicente.referrals.data.ReferralsRepositoryImpl
+import dev.mathvicente.referrals.data.ResourceReferralsDataSource
+import dev.mathvicente.referrals.domain.AnalyticsTracker
+import dev.mathvicente.referrals.domain.PartnerLink
+import dev.mathvicente.referrals.domain.ReferralCalendar
+import dev.mathvicente.referrals.domain.ReferralsRepository
+import dev.mathvicente.referrals.domain.usecase.CalculateReferralsSummaryUseCase
+import dev.mathvicente.referrals.domain.usecase.FilterReferralsUseCase
+import dev.mathvicente.referrals.domain.usecase.GetReferralsUseCase
+import dev.mathvicente.referrals.domain.usecase.GroupReferralsByDayUseCase
+import dev.mathvicente.referrals.domain.usecase.HasReferralTodayUseCase
+import dev.mathvicente.referrals.presentation.format.DateFormatter
+import dev.mathvicente.referrals.presentation.format.MoneyFormatter
+import dev.mathvicente.referrals.presentation.referrals.ReferralsViewModel
+import dev.mathvicente.referrals.presentation.share.ShareLauncher
+import dev.mathvicente.referrals.ui.share.ResourceShareMessages
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+
+/**
+ * Monta as dependências à mão (system-design, Montagem de dependências). É o único lugar que conhece o
+ * relógio e o fuso do sistema: o padrão é o relógio real, e os cenários de debug (passo 7) trocam [clock].
+ * As capacidades nativas chegam do host, pelas fábricas de `androidMain` e `iosMain`.
+ */
+class AppContainer(
+    private val moneyFormatter: MoneyFormatter,
+    private val dateFormatter: DateFormatter,
+    private val shareLauncher: ShareLauncher,
+    analyticsPlatform: AnalyticsPlatform,
+    clock: Clock = Clock.System,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+) {
+    /** O link fixo e fictício do parceiro (RN-20). */
+    private val partnerLink = PartnerLink("https://example.com/indique/parceiro-demo")
+
+    private val calendar = ReferralCalendar(clock, timeZone)
+    private val repository: ReferralsRepository = ReferralsRepositoryImpl(ResourceReferralsDataSource())
+    private val analytics: AnalyticsTracker = ConsoleAnalyticsTracker(analyticsPlatform)
+    private val shareMessages = ResourceShareMessages()
+
+    /** Um ViewModel novo por entrada na tela: sair e voltar abre com os valores visíveis (RN-16). */
+    fun referralsViewModel(): ReferralsViewModel = ReferralsViewModel(
+        getReferrals = GetReferralsUseCase(repository),
+        filterReferrals = FilterReferralsUseCase(calendar),
+        groupReferralsByDay = GroupReferralsByDayUseCase(calendar),
+        calculateSummary = CalculateReferralsSummaryUseCase(),
+        hasReferralToday = HasReferralTodayUseCase(calendar),
+        moneyFormatter = moneyFormatter,
+        dateFormatter = dateFormatter,
+        shareLauncher = shareLauncher,
+        shareMessages = shareMessages,
+        partnerLink = partnerLink,
+        analytics = analytics,
+    )
+}

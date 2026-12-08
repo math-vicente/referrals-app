@@ -8,4 +8,16 @@ sealed interface StatusFilter {
 
     /** Só o [status] escolhido. As opções da UI nunca oferecem [ReferralStatus.UNKNOWN] (RN-02). */
     data class Only(val status: ReferralStatus) : StatusFilter
+
+    companion object {
+        /** As opções do filtro, na ordem da RN-04: Todos e os 5 status conhecidos, sem [ReferralStatus.UNKNOWN] (RN-02). */
+        val Options: List<StatusFilter> = listOf(All) +
+            listOf(
+                ReferralStatus.VALID,
+                ReferralStatus.PENDING,
+                ReferralStatus.IN_REVIEW,
+                ReferralStatus.REVERSED,
+                ReferralStatus.INVALID,
+            ).map(::Only)
+    }
 }

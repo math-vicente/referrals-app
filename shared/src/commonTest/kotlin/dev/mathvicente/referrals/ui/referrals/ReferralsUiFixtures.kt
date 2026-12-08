@@ -1,0 +1,150 @@
+package dev.mathvicente.referrals.ui.referrals
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.text.TextLayoutResult
+import dev.mathvicente.referrals.domain.PaymentMethod
+import dev.mathvicente.referrals.domain.PeriodFilter
+import dev.mathvicente.referrals.domain.ReferralChannel
+import dev.mathvicente.referrals.domain.ReferralFilters
+import dev.mathvicente.referrals.domain.ReferralStatus
+import dev.mathvicente.referrals.domain.SharePlacement
+import dev.mathvicente.referrals.domain.StatusFilter
+import dev.mathvicente.referrals.presentation.referrals.DayGroupUi
+import dev.mathvicente.referrals.presentation.referrals.ReferralItemUi
+import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
+import dev.mathvicente.referrals.presentation.referrals.ReferralsUiState
+import dev.mathvicente.referrals.presentation.referrals.SummaryUi
+import dev.mathvicente.referrals.ui.components.FilterSheetKind
+import dev.mathvicente.referrals.ui.theme.ReferralsTheme
+import kotlinx.datetime.LocalDate
+
+/*
+ * Os estados dos testes de UI são montados à mão, sem ViewModel (ADR-0004). Os textos de dinheiro e de data
+ * imitam a saída dos formatadores nativos em pt-BR: a UI só os mostra.
+ */
+
+/** Um item da lista; o padrão é a Gabrielle V do layout: Válida, boleto, T3 Ton Max, Link de indicação. */
+fun itemUi(
+    id: String = "1",
+    name: String? = "Gabrielle V",
+    product: String? = "T3 Ton Max",
+    channel: ReferralChannel = ReferralChannel.REFERRAL_LINK,
+    paymentMethod: PaymentMethod = PaymentMethod.BOLETO,
+    status: ReferralStatus = ReferralStatus.VALID,
+    amountText: String = "R$ 310,00",
+): ReferralItemUi = ReferralItemUi(id, name, product, channel, paymentMethod, status, amountText)
+
+/** Um grupo do dia; o padrão é hoje, 12/03/2026. */
+fun groupUi(
+    date: LocalDate = LocalDate(2026, 3, 12),
+    dateText: String = "12 de março de 2026",
+    isToday: Boolean = true,
+    items: List<ReferralItemUi> = listOf(itemUi()),
+): DayGroupUi = DayGroupUi(date, dateText, isToday, items)
+
+val SUMMARY: SummaryUi = SummaryUi(ReferralStatus.VALID, count = 15, totalText = "R$ 7.070,00")
+
+/** O que o leitor de tela lê no resumo padrão (RF-24). */
+const val SUMMARY_SENTENCE = "Indicações válidas, 15. Valor total, R$ 7.070,00"
+
+/** O que o leitor de tela lê no item padrão (RF-21). */
+const val ITEM_SENTENCE = "Gabrielle V, Válida, R$ 310,00, T3 Ton Max, Link de indicação, Boleto"
+
+fun loadedState(
+    groups: List<DayGroupUi> = listOf(groupUi()),
+    summary: SummaryUi = SUMMARY,
+    filters: ReferralFilters = ReferralFilters.Default,
+    valuesHidden: Boolean = false,
+    dailyMission: Boolean = false,
+): ReferralsUiState = ReferralsUiState(
+    filters = filters,
+    areValuesHidden = valuesHidden,
+    isDailyMissionVisible = dailyMission,
+    content = ReferralsContent.Loaded(summary, groups),
+)
+
+fun noResultsState(
+    status: StatusFilter = StatusFilter.All,
+    period: PeriodFilter = PeriodFilter.CURRENT_MONTH,
+    dailyMission: Boolean = false,
+): ReferralsUiState = ReferralsUiState(
+    filters = ReferralFilters(status, period),
+    isDailyMissionVisible = dailyMission,
+    content = ReferralsContent.NoResults,
+)
+
+fun stateOf(content: ReferralsContent): ReferralsUiState = ReferralsUiState(content = content)
+
+/** Guarda cada chamada do [ReferralsContent], no lugar das funções do ViewModel. */
+class ReferralsCallbacksRecorder {
+    var retries = 0
+    var clears = 0
+    var toggles = 0
+    var dismissals = 0
+    val statuses = mutableListOf<StatusFilter>()
+    val periods = mutableListOf<PeriodFilter>()
+    val shares = mutableListOf<SharePlacement>()
+    val itemClicks = mutableListOf<String>()
+    val openedSheets = mutableListOf<FilterSheetKind>()
+}
+
+/** Mostra o [ReferralsContent] com o [state] observável. [wrapper] envolve a tela (fonte, largura). */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.setReferralsContent(
+    state: MutableState<ReferralsUiState>,
+    openSheet: FilterSheetKind? = null,
+    recorder: ReferralsCallbacksRecorder = ReferralsCallbacksRecorder(),
+    wrapper: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
+): ReferralsCallbacksRecorder {
+    setContent {
+        wrapper {
+            ReferralsTheme {
+                ReferralsContent(
+                    state = state.value,
+                    openSheet = openSheet,
+                    onOpenSheet = { recorder.openedSheets += it },
+                    onDismissSheet = { recorder.dismissals++ },
+                    onSelectStatus = { recorder.statuses += it },
+                    onSelectPeriod = { recorder.periods += it },
+                    onClearFilters = { recorder.clears++ },
+                    onToggleValues = { recorder.toggles++ },
+                    onRetry = { recorder.retries++ },
+                    onShareLink = { recorder.shares += it },
+                    onItemClick = { recorder.itemClicks += it },
+                    onBack = null,
+                )
+            }
+        }
+    }
+    return recorder
+}
+
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.setReferralsContent(
+    state: ReferralsUiState,
+    openSheet: FilterSheetKind? = null,
+    recorder: ReferralsCallbacksRecorder = ReferralsCallbacksRecorder(),
+    wrapper: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
+): ReferralsCallbacksRecorder = setReferralsContent(mutableStateOf(state), openSheet, recorder, wrapper)
+
+/** O nó tem o papel de heading (RF-22). */
+val isHeading: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+
+/** A opção de uma folha: um nó selecionável (RF-07, RF-08). */
+val isOption: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
+
+/** O resultado do layout do texto deste nó, para conferir se ele foi cortado (CA-42). */
+fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
+    val results = mutableListOf<TextLayoutResult>()
+    val action = checkNotNull(fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action)
+    action(results)
+    return results.single()
+}

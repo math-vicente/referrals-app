@@ -1,5 +1,95 @@
 <resources>
+    <!-- Barra (UI-001, UI-002) -->
     <string name="referrals_title">Indicações</string>
+    <string name="back">Voltar</string>
+
+    <!-- Períodos (RN-05): rótulo do chip e das opções -->
+    <string name="period_all_time">Todo o período</string>
+    <string name="period_current_month">Mês atual</string>
+    <string name="period_previous_month">Mês anterior</string>
+    <string name="period_last_30_days">Últimos 30 dias</string>
+    <string name="period_last_90_days">Últimos 90 dias</string>
+    <string name="period_last_180_days">Últimos 180 dias</string>
+
+    <!-- Períodos na frase do Sem resultado (UI-001) -->
+    <string name="period_phrase_all_time">em todo o período</string>
+    <string name="period_phrase_current_month">no mês atual</string>
+    <string name="period_phrase_previous_month">no mês anterior</string>
+    <string name="period_phrase_last_30_days">nos últimos 30 dias</string>
+    <string name="period_phrase_last_90_days">nos últimos 90 dias</string>
+    <string name="period_phrase_last_180_days">nos últimos 180 dias</string>
+
+    <!-- Status (RN-01, RN-02, RN-04): opções, chip e tag -->
+    <string name="status_all">Todos</string>
+    <string name="status_valid">Válida</string>
+    <string name="status_pending">Pendente</string>
+    <string name="status_in_review">Em análise</string>
+    <string name="status_reversed">Estornada</string>
+    <string name="status_invalid">Inválida</string>
+    <string name="status_unknown">Em atualização</string>
+    <string name="status_chip_default">Status</string>
+
+    <!-- Folhas de filtro -->
+    <string name="sheet_period">Período</string>
+    <string name="sheet_status">Status</string>
+    <string name="sheet_filters">Filtros</string>
+
+    <!-- Controles da barra de filtros (RF-23) -->
+    <string name="a11y_period_chip">Período, %1$s</string>
+    <string name="a11y_status_chip">Status, %1$s</string>
+    <string name="a11y_filters">Filtros</string>
+    <string name="a11y_filters_active">Filtros, com filtros ativos</string>
+    <string name="a11y_hide_values">Ocultar valores</string>
+    <string name="a11y_show_values">Mostrar valores</string>
+
+    <!-- Resumo (RN-09, RN-10) -->
+    <string name="summary_count_valid">Indicações válidas</string>
+    <string name="summary_count_pending">Indicações pendentes</string>
+    <string name="summary_count_in_review">Indicações em análise</string>
+    <string name="summary_count_reversed">Indicações estornadas</string>
+    <string name="summary_count_invalid">Indicações inválidas</string>
+    <string name="summary_count_unknown">Indicações em atualização</string>
+    <string name="summary_total">Valor total</string>
+    <string name="a11y_summary">%1$s, %2$s. %3$s, %4$s</string>
+
+    <!-- Lista (RF-01, RF-02) -->
+    <string name="day_header_today">Hoje, %1$s</string>
+    <string name="channel_referral_link">Link de indicação</string>
+    <string name="channel_ready_delivery">Pronta entrega</string>
+    <string name="channel_ton_in_hand">Ton na mão</string>
+    <string name="channel_unknown">Outro canal</string>
+    <string name="payment_boleto">Boleto</string>
+    <string name="payment_card">Cartão</string>
+    <string name="payment_unknown">Forma de pagamento não informada</string>
+    <string name="name_missing">Nome não informado</string>
+    <string name="a11y_item">%1$s, %2$s, %3$s, %4$s, %5$s, %6$s</string>
+    <string name="a11y_item_no_product">%1$s, %2$s, %3$s, %4$s, %5$s</string>
+    <string name="a11y_view_details">ver detalhes</string>
+
+    <!-- Ocultar valores (RN-16, RF-25) -->
+    <string name="money_hidden">R$ ••••</string>
+    <string name="a11y_money_hidden">valor oculto</string>
+
+    <!-- Missão do dia (RN-17) -->
+    <string name="mission_title">Missão do dia</string>
+    <string name="mission_body">Você ainda não indicou ninguém hoje. Compartilhe seu link e comece o dia somando comissão.</string>
+
+    <!-- Estados (RN-21) -->
+    <string name="empty_title">Sua primeira indicação começa aqui</string>
+    <string name="empty_body">Compartilhe seu link com um cliente. Quando ele contratar, você acompanha tudo por aqui e vê quanto vai receber.</string>
+    <string name="no_results_title">Nenhuma indicação encontrada</string>
+    <string name="no_results_body_period">Não há indicações %1$s.</string>
+    <string name="no_results_body_status_period">Não há indicações com status %1$s %2$s.</string>
+    <string name="error_title">Não foi possível carregar suas indicações</string>
+    <string name="error_body">Tente novamente em instantes.</string>
+    <string name="loading">Carregando indicações</string>
+
+    <!-- Botões -->
+    <string name="share_my_link">Compartilhar meu link</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="clear_filters">Limpar filtros</string>
+
+    <!-- Mensagens de compartilhamento (UI-001, UI-002) -->
     <string name="share_message_partner">Conheça e contrate pelo meu link: %1$s</string>
     <string name="share_message_customer">Oi, %1$s! Segue o link para concluir sua contratação: %2$s</string>
     <string name="share_message_customer_no_name">Oi! Segue o link para concluir sua contratação: %1$s</string>

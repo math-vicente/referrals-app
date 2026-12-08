@@ -1,42 +1,43 @@
 package dev.mathvicente.referrals.ui.referrals
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.stringResource
-import referrals.shared.generated.resources.Res
-import referrals.shared.generated.resources.referrals_title
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mathvicente.referrals.presentation.referrals.ReferralsViewModel
+import dev.mathvicente.referrals.ui.components.FilterSheetKind
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * A Tela de Indicações dos Parceiros, com estado (ADR-0002): coleta o estado do [viewModel] e liga cada
+ * interação a uma função dele. Guarda só a folha de filtro aberta, que é estado de UI (system-design).
+ * A UI nunca dispara evento de analytics: o ViewModel dispara.
+ *
+ * [onItemClick] abre o detalhe (RF-06), ligado pela navegação. [onBack] é o destino da seta voltar;
+ * sem destino, a tela é a raiz e não tem seta.
+ */
 @Composable
-fun ReferralsScreen() {
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.referrals_title),
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-            )
-        },
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding))
-    }
-}
+fun ReferralsScreen(
+    viewModel: ReferralsViewModel,
+    onItemClick: (id: String) -> Unit,
+    onBack: (() -> Unit)?,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var openSheet by rememberSaveable { mutableStateOf<FilterSheetKind?>(null) }
 
-@Preview
-@Composable
-private fun ReferralsScreenPreview() {
-    ReferralsScreen()
+    ReferralsContent(
+        state = state,
+        openSheet = openSheet,
+        onOpenSheet = { openSheet = it },
+        onDismissSheet = { openSheet = null },
+        onSelectStatus = viewModel::selectStatus,
+        onSelectPeriod = viewModel::selectPeriod,
+        onClearFilters = viewModel::clearFilters,
+        onToggleValues = viewModel::toggleValuesVisibility,
+        onRetry = viewModel::retry,
+        onShareLink = viewModel::shareLink,
+        onItemClick = onItemClick,
+        onBack = onBack,
+    )
 }

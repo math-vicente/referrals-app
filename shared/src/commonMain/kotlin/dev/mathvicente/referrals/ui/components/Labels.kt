@@ -1,0 +1,126 @@
+package dev.mathvicente.referrals.ui.components
+
+import dev.mathvicente.referrals.domain.PaymentMethod
+import dev.mathvicente.referrals.domain.PeriodFilter
+import dev.mathvicente.referrals.domain.ReferralChannel
+import dev.mathvicente.referrals.domain.ReferralStatus
+import dev.mathvicente.referrals.domain.StatusFilter
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import referrals.shared.generated.resources.Res
+import referrals.shared.generated.resources.channel_ready_delivery
+import referrals.shared.generated.resources.channel_referral_link
+import referrals.shared.generated.resources.channel_ton_in_hand
+import referrals.shared.generated.resources.channel_unknown
+import referrals.shared.generated.resources.ic_boleto
+import referrals.shared.generated.resources.ic_card
+import referrals.shared.generated.resources.ic_payment_unknown
+import referrals.shared.generated.resources.payment_boleto
+import referrals.shared.generated.resources.payment_card
+import referrals.shared.generated.resources.payment_unknown
+import referrals.shared.generated.resources.period_all_time
+import referrals.shared.generated.resources.period_current_month
+import referrals.shared.generated.resources.period_last_180_days
+import referrals.shared.generated.resources.period_last_30_days
+import referrals.shared.generated.resources.period_last_90_days
+import referrals.shared.generated.resources.period_phrase_all_time
+import referrals.shared.generated.resources.period_phrase_current_month
+import referrals.shared.generated.resources.period_phrase_last_180_days
+import referrals.shared.generated.resources.period_phrase_last_30_days
+import referrals.shared.generated.resources.period_phrase_last_90_days
+import referrals.shared.generated.resources.period_phrase_previous_month
+import referrals.shared.generated.resources.period_previous_month
+import referrals.shared.generated.resources.status_all
+import referrals.shared.generated.resources.status_in_review
+import referrals.shared.generated.resources.status_invalid
+import referrals.shared.generated.resources.status_pending
+import referrals.shared.generated.resources.status_reversed
+import referrals.shared.generated.resources.status_unknown
+import referrals.shared.generated.resources.status_valid
+import referrals.shared.generated.resources.summary_count_in_review
+import referrals.shared.generated.resources.summary_count_invalid
+import referrals.shared.generated.resources.summary_count_pending
+import referrals.shared.generated.resources.summary_count_reversed
+import referrals.shared.generated.resources.summary_count_unknown
+import referrals.shared.generated.resources.summary_count_valid
+
+/*
+ * Os rótulos fixos de cada enum, lidos do `strings.xml` (system-design, Textos prontos). Os `when` são exaustivos
+ * e sem `else`: um valor novo não compila sem o seu texto. Servem à lista e ao detalhe.
+ */
+
+/** O rótulo do status, na tag e nas opções (RN-01, RN-02). */
+val ReferralStatus.label: StringResource
+    get() = when (this) {
+        ReferralStatus.VALID -> Res.string.status_valid
+        ReferralStatus.PENDING -> Res.string.status_pending
+        ReferralStatus.IN_REVIEW -> Res.string.status_in_review
+        ReferralStatus.REVERSED -> Res.string.status_reversed
+        ReferralStatus.INVALID -> Res.string.status_invalid
+        ReferralStatus.UNKNOWN -> Res.string.status_unknown
+    }
+
+/** O rótulo da opção de status: "Todos" ou o rótulo do status (RN-04). */
+val StatusFilter.label: StringResource
+    get() = when (this) {
+        StatusFilter.All -> Res.string.status_all
+        is StatusFilter.Only -> status.label
+    }
+
+/** O rótulo da quantidade do resumo, pelo status do resumo (RN-10). */
+val ReferralStatus.summaryCountLabel: StringResource
+    get() = when (this) {
+        ReferralStatus.VALID -> Res.string.summary_count_valid
+        ReferralStatus.PENDING -> Res.string.summary_count_pending
+        ReferralStatus.IN_REVIEW -> Res.string.summary_count_in_review
+        ReferralStatus.REVERSED -> Res.string.summary_count_reversed
+        ReferralStatus.INVALID -> Res.string.summary_count_invalid
+        ReferralStatus.UNKNOWN -> Res.string.summary_count_unknown
+    }
+
+/** O rótulo do período, no chip e nas opções (RN-05). */
+val PeriodFilter.label: StringResource
+    get() = when (this) {
+        PeriodFilter.ALL_TIME -> Res.string.period_all_time
+        PeriodFilter.CURRENT_MONTH -> Res.string.period_current_month
+        PeriodFilter.PREVIOUS_MONTH -> Res.string.period_previous_month
+        PeriodFilter.LAST_30_DAYS -> Res.string.period_last_30_days
+        PeriodFilter.LAST_90_DAYS -> Res.string.period_last_90_days
+        PeriodFilter.LAST_180_DAYS -> Res.string.period_last_180_days
+    }
+
+/** O período dentro da frase do Sem resultado: "no mês atual" (UI-001). */
+val PeriodFilter.phrase: StringResource
+    get() = when (this) {
+        PeriodFilter.ALL_TIME -> Res.string.period_phrase_all_time
+        PeriodFilter.CURRENT_MONTH -> Res.string.period_phrase_current_month
+        PeriodFilter.PREVIOUS_MONTH -> Res.string.period_phrase_previous_month
+        PeriodFilter.LAST_30_DAYS -> Res.string.period_phrase_last_30_days
+        PeriodFilter.LAST_90_DAYS -> Res.string.period_phrase_last_90_days
+        PeriodFilter.LAST_180_DAYS -> Res.string.period_phrase_last_180_days
+    }
+
+/** O rótulo do canal (data-source.md). */
+val ReferralChannel.label: StringResource
+    get() = when (this) {
+        ReferralChannel.REFERRAL_LINK -> Res.string.channel_referral_link
+        ReferralChannel.READY_DELIVERY -> Res.string.channel_ready_delivery
+        ReferralChannel.TON_IN_HAND -> Res.string.channel_ton_in_hand
+        ReferralChannel.UNKNOWN -> Res.string.channel_unknown
+    }
+
+/** O nome da forma de pagamento, lido pelo leitor de tela (UI-001). */
+val PaymentMethod.label: StringResource
+    get() = when (this) {
+        PaymentMethod.BOLETO -> Res.string.payment_boleto
+        PaymentMethod.CARD -> Res.string.payment_card
+        PaymentMethod.UNKNOWN -> Res.string.payment_unknown
+    }
+
+/** O ícone da forma de pagamento; o desconhecido tem um ícone neutro (data-source.md). */
+val PaymentMethod.icon: DrawableResource
+    get() = when (this) {
+        PaymentMethod.BOLETO -> Res.drawable.ic_boleto
+        PaymentMethod.CARD -> Res.drawable.ic_card
+        PaymentMethod.UNKNOWN -> Res.drawable.ic_payment_unknown
+    }

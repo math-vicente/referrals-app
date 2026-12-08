@@ -49,7 +49,7 @@ A tela vai de cima para baixo. A área branca tem a barra, os filtros, o resumo 
 | status | Todos · Válida · Pendente · Em análise · Estornada · Inválida · Em atualização |
 | chip de status | Status (em Todos) · o rótulo do status filtrado |
 | folhas | Período · Status · Filtros |
-| resumo: quantidade | Indicações válidas · Indicações pendentes · Indicações em análise · Indicações estornadas · Indicações inválidas |
+| resumo: quantidade | Indicações válidas · Indicações pendentes · Indicações em análise · Indicações estornadas · Indicações inválidas · Indicações em atualização (nunca aparece, porque o resumo nunca tem esse status; existe só para o mapeamento por enum ser completo) |
 | resumo: valor | Valor total |
 | cabeçalho de hoje | Hoje, {data por extenso} |
 | canal | Link de indicação · Pronta entrega · Ton na mão · Outro canal |
@@ -59,7 +59,8 @@ A tela vai de cima para baixo. A área branca tem a barra, os filtros, o resumo 
 | missão do dia | Missão do dia · Você ainda não indicou ninguém hoje. Compartilhe seu link e comece o dia somando comissão. |
 | Sem indicações | Sua primeira indicação começa aqui · Compartilhe seu link com um cliente. Quando ele contratar, você acompanha tudo por aqui e vê quanto vai receber. |
 | botão de compartilhar | Compartilhar meu link |
-| Sem resultado | Nenhuma indicação encontrada · Não há indicações {com status {status}} em {período}. |
+| Sem resultado | Nenhuma indicação encontrada · só com período: "Não há indicações {período na frase}." · com status: "Não há indicações com status {status} {período na frase}." O status usa o rótulo do chip ("Pendente") |
+| período na frase | em todo o período · no mês atual · no mês anterior · nos últimos 30 dias · nos últimos 90 dias · nos últimos 180 dias |
 | Erro | Não foi possível carregar suas indicações · Tente novamente em instantes. |
 | botões | Tentar novamente · Limpar filtros |
 | carregando (leitor de tela) | Carregando indicações |
@@ -91,7 +92,7 @@ Os valores ficam no código, só em tema claro, tirados do layout de referência
 | `FilterSheet` | grupos a mostrar, filtros atuais | opções com o estado selecionado |
 | `SummaryCard` | rótulo da quantidade, quantidade, valor total, oculto | live region educada; valor oculto lido como "valor oculto" |
 | `DailyMissionCard` | ao tocar em compartilhar | título como heading; botão com foco próprio |
-| `DayHeader` | data formatada, é hoje | heading, lido sem caixa alta |
+| `DayHeader` | data formatada, é hoje | heading, lido sem caixa alta: o componente põe o texto em caixa alta só no desenho, e a semântica leva o texto original |
 | `ReferralItem` | dados do item formatados, oculto, ao tocar | um só foco, lido como frase, com a ação "ver detalhes" |
 | `StatusTag` | status | o rótulo sempre visível; comum às duas telas |
 | `MoneyText` | valor formatado, oculto | lê "valor oculto" quando mascarado; comum às duas telas |

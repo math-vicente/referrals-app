@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ilustração simples do Sem indicações (RF-16), desenhada à mão. Decorativa: o título e o texto dizem tudo.
+     As cores repetem accentContainer (#E3F5EC) e accent (#00875A) dos tokens da UI-001. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <path android:pathData="M10,60a50,50 0,1 0,100 0a50,50 0,1 0,-100 0" android:fillColor="#FFE3F5EC" />
+    <path android:pathData="M30,58L88,34L72,88L58,70Z"
+        android:fillColor="#FFFFFFFF" android:strokeColor="#FF00875A" android:strokeWidth="4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M58,70L88,34"
+        android:fillColor="#00000000" android:strokeColor="#FF00875A" android:strokeWidth="4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

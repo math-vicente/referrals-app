@@ -12,7 +12,7 @@ Cada passo entra com os seus testes e deixa o app compilando nas duas plataforma
 | 2 | Domínio | modelos, `Money`, `ReferralCalendar`, `PeriodFilter.rangeFor`, os 6 use cases, `ReferralGuidance` | testes de CA-01 a CA-08, CA-15 a CA-24 e CA-45 a CA-47 verdes, na JVM e no iOS |
 | 3 | Dados | `ReferralDto`, `ReferralMapper`, a fonte de recurso, `ReferralsRepositoryImpl` com `ReferralsLoad`, `ConsoleAnalyticsTracker` | testes de CA-28, CA-34 e CA-35 verdes; o arquivo real é decodificado sem descarte |
 | 4 | Apresentação | `MoneyFormatter`, `DateFormatter` e `ShareLauncher` (interfaces e nativos); `ReferralsViewModel` e `ReferralDetailViewModel` | testes de ViewModel de CA-09 a CA-13, CA-25 a CA-33 e CA-52 a CA-58 verdes; formatadores com CA-36 e CA-37 nas 2 plataformas |
-| 5 | UI da lista | tema e tokens, componentes da UI-001, `ReferralsScreen` e `ReferralsContent`, folhas de filtro, os 5 estados | testes de UI de CA-14, CA-25 a CA-33 e CA-38 a CA-42 verdes |
+| 5 | UI da lista | tema e tokens, componentes da UI-001, `ReferralsScreen` e `ReferralsContent`, folhas de filtro, os 5 estados; o `AppContainer` mínimo, com o relógio real, e as fábricas de cada host | testes de UI de CA-14, CA-25 a CA-33 e CA-38 a CA-42 verdes |
 | 6 | Detalhe e navegação | componentes da UI-002, `ReferralDetailScreen`, as 2 rotas, o reenvio do link | testes de UI de CA-44 a CA-51 verdes |
 | 7 | Cenários de debug | `DebugScenario`, decoradores da fonte, lista de cenários, hosts com a flag de debug | os 5 cenários abrem no estado certo nas duas plataformas |
 | 8 | Verificação | o roteiro do [verification.md](verification.md) | todos os passos do roteiro estão ✅ no Android e no iOS |

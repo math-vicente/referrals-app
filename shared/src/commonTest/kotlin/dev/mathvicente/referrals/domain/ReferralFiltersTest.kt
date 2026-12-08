@@ -32,4 +32,20 @@ class ReferralFiltersTest {
         assertEquals(ReferralFilters(StatusFilter.All, PeriodFilter.ALL_TIME), cleared)
         assertFalse(cleared.isActive)
     }
+
+    /** RN-04 e RN-02 (apoia CA-34): as opções são Todos e os 5 status, nessa ordem; "Em atualização" não é opção. */
+    @Test
+    fun givenStatusFilterOptions_whenListing_thenAllAndFiveKnownStatusesWithoutUnknown() {
+        assertEquals(
+            listOf(
+                StatusFilter.All,
+                StatusFilter.Only(ReferralStatus.VALID),
+                StatusFilter.Only(ReferralStatus.PENDING),
+                StatusFilter.Only(ReferralStatus.IN_REVIEW),
+                StatusFilter.Only(ReferralStatus.REVERSED),
+                StatusFilter.Only(ReferralStatus.INVALID),
+            ),
+            StatusFilter.Options,
+        )
+    }
 }

@@ -59,6 +59,7 @@ gradle/libs.versions.toml   todas as versões
 | `GetReferralByIdUseCase` | `id` → `Referral?` | — |
 
 - `PeriodFilter.rangeFor(today)` é a função pura do intervalo (RN-06).
+- `StatusFilter.Options` é a lista das opções do filtro de status, na ordem da RN-04 e sem `UNKNOWN` (RN-02). A folha de status usa essa lista.
 - `ReferralGuidance.of(status)` é a função pura da fase (RN-18, RN-19).
 
 ## Estado da tela (ADR-0002)
@@ -89,12 +90,17 @@ sealed interface ReferralsContent {
   - Os textos das mensagens ficam no `strings.xml`. A implementação `ResourceShareMessages`, no pacote `ui`, lê esses textos pelo Compose Resources. O `presentation` só conhece a interface.
   - O primeiro nome da mensagem ao cliente segue a [UI-002](../design/UI-002-referral-detail.md).
 - **Ocultar valores:** os modelos levam sempre o texto formatado, e o estado leva `areValuesHidden`. A máscara e a leitura "valor oculto" são do componente `MoneyText`, na UI.
+- **Folha de filtro aberta:** é estado só de UI. A `ReferralsScreen` guarda qual folha está aberta (`rememberSaveable`) e passa esse valor ao `ReferralsContent`, que não guarda estado próprio.
 - **Sem rede:** o compartilhamento usa só o `PartnerLink` do `AppContainer` e a folha do sistema. `shareLink(SharePlacement.ERROR_STATE)` funciona mesmo sem nenhuma indicação carregada (RN-22).
 
 ## Montagem de dependências
 - `AppContainer` cria tudo à mão: a fonte, o parser, o repositório, o `ReferralCalendar`, os use cases, os formatadores, o `ShareLauncher`, o `AnalyticsTracker` e o `PartnerLink`.
 - Os ViewModels são criados com `viewModel { }` do Lifecycle multiplataforma, a partir do container.
 - O release usa `Clock.System` e `TimeZone.currentSystemDefault()`. Nenhum outro lugar chama o relógio do sistema.
+- O `AppContainer` fica em `commonMain` e recebe do host os formatadores, o `ShareLauncher` e a `AnalyticsPlatform`. Cada plataforma tem uma função de fábrica, sem `expect`/`actual`:
+  - `androidAppContainer(context)`, em `androidMain`, passa o `applicationContext` ao `AndroidShareLauncher` e usa `AnalyticsPlatform.ANDROID`;
+  - `iosAppContainer()`, em `iosMain`, usa `AnalyticsPlatform.IOS`.
+- O relógio e o fuso são parâmetros do `AppContainer`, com o relógio do sistema como padrão. Até o passo 7, o app usa o relógio real, e com ele "Mês atual" fica vazio com os dados de exemplo. Os cenários de debug trocam o relógio pelo mesmo parâmetro.
 
 ## Navegação
 - O app usa Navigation Compose multiplataforma, com 2 rotas tipadas (`@Serializable`):
