@@ -33,7 +33,8 @@ import kotlin.test.assertTrue
 class ReferralDetailAccessibilityTest {
 
     /**
-     * Apoio a CA-44 (UI-002, Componentes): a seta é um botão lido como "Voltar", e "Em que fase está" é heading.
+     * Apoio a CA-44 (UI-002, Componentes): a seta é um botão lido como "Voltar", e "O que eu preciso fazer?" é
+     * heading.
      * O texto da fase é um nó próprio, logo abaixo do título.
      */
     @Test
@@ -42,7 +43,9 @@ class ReferralDetailAccessibilityTest {
 
         onNodeWithContentDescription("Voltar")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
-        val title = onNode(hasText("Em que fase está") and isHeading).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val title = onNode(hasText("O que eu preciso fazer?") and isHeading)
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
         val phase = onNodeWithText(PENDING_PHASE).assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue(phase.top >= title.bottom, "o texto da fase deveria vir depois do título")
     }

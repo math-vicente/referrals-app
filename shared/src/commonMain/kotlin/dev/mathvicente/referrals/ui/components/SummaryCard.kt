@@ -3,11 +3,14 @@ package dev.mathvicente.referrals.ui.components
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -34,7 +37,8 @@ import referrals.shared.generated.resources.summary_total
  * - O leitor de tela lê o cartão como um só foco (um só nó).
  * - O cartão é uma live region educada. Quando um filtro muda, o leitor anuncia o novo resumo sem mover
  *   o foco (RF-24).
- * - Com a fonte a partir de 150%, as duas colunas empilham, uma embaixo da outra (RF-28).
+ * - Um traço vertical fino separa as duas colunas. Com a fonte a partir de 150%, elas empilham, uma embaixo da
+ *   outra, e o traço some (RF-28).
  */
 @Composable
 internal fun SummaryCard(summary: SummaryUi, hidden: Boolean, modifier: Modifier = Modifier) {
@@ -85,8 +89,12 @@ internal fun SummaryCard(summary: SummaryUi, hidden: Boolean, modifier: Modifier
             total(Modifier.fillMaxWidth())
         }
     } else {
-        Row(modifier = cardModifier, horizontalArrangement = Arrangement.spacedBy(dimens.space.lg)) {
+        Row(
+            modifier = cardModifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(dimens.space.lg),
+        ) {
             count(Modifier.weight(1f))
+            VerticalDivider(thickness = 1.dp, color = colors.skeleton)
             total(Modifier.weight(1f))
         }
     }

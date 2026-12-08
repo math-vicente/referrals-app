@@ -24,4 +24,6 @@ internal data class ReferralsTypography(
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.5.sp,
     ),
+    /** O rótulo da tag de status no item da lista, menor que o `caption` do detalhe. */
+    val tag: TextStyle = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold),
 )

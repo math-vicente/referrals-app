@@ -24,9 +24,9 @@
 | 1.9 | Todo o período; cada status | Pendente **7 · R$ 2.170,00** · Em análise **6 · R$ 1.860,00** · Estornada **7 · R$ 2.700,00** · Inválida **5 · R$ 3.440,00** · Válida **15 · R$ 7.070,00** |
 | 1.10 | Olho | todo valor vira "R$ ••••"; a quantidade continua; trocar o período mantém oculto |
 | 1.11 | Com valores ocultos, tocar em Gabrielle V | detalhe com o valor "R$ ••••"; voltar mantém os filtros e o olho |
-| 1.12 | Mostrar valores; tocar em Gabrielle V | Válida, R$ 310,00, T3 Ton Max, Link de indicação, Boleto, **12/03/2026 às 11:42**; "Comissão confirmada. Você não precisa fazer nada."; sem botão |
-| 1.13 | Voltar; tocar em Thay S (boleto), depois em Joca C (cartão) | os dois: Pendente; "O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir."; botão "Reenviar link ao cliente" → folha de compartilhamento com o link e sem valor |
-| 1.14 | Voltar; tocar em Uira S | Em análise; "Estamos verificando esta indicação…"; sem botão |
+| 1.12 | Mostrar valores; tocar em Gabrielle V | Válida, R$ 310,00, T3 Ton Max, Link de indicação, Boleto, **12/03/2026 às 11:42**; "Sua comissão está confirmada e você não precisa fazer mais nada."; sem botão |
+| 1.13 | Voltar; tocar em Thay S (boleto), depois em Joca C (cartão) | os dois: Pendente; "O cliente ainda não finalizou a compra, então reenvie o link para ele concluir."; botão "Reenviar link ao cliente" → folha de compartilhamento com o link e sem valor |
+| 1.14 | Voltar; tocar em Uira S | Em análise; "Estamos conferindo esta indicação…"; sem botão |
 
 ### 2. Cenário Sem indicação hoje (hoje = 15/06/2026)
 | # | Ação | Conferir |

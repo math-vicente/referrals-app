@@ -98,18 +98,18 @@
     <string name="a11y_detail_row">%1$s, %2$s</string>
     <string name="a11y_detail_status_amount">%1$s, %2$s</string>
     <string name="detail_loading">Carregando indicação</string>
-    <string name="phase_title">Em que fase está</string>
+    <string name="phase_title">O que eu preciso fazer?</string>
     <string name="resend_link">Reenviar link ao cliente</string>
     <string name="not_found_title">Não encontramos esta indicação.</string>
     <string name="back_to_list">Voltar para a lista</string>
 
     <!-- Fases (RN-18), uma por ReferralGuidance -->
-    <string name="phase_commission_confirmed">Comissão confirmada. Você não precisa fazer nada.</string>
-    <string name="phase_awaiting_customer">O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir.</string>
-    <string name="phase_under_review">Estamos verificando esta indicação. Você não precisa fazer nada agora.</string>
-    <string name="phase_sale_reversed">A venda foi desfeita, e a comissão foi cancelada.</string>
-    <string name="phase_criteria_not_met">A indicação não atendeu aos critérios do programa.</string>
-    <string name="phase_status_updating">O status está em atualização. Volte mais tarde.</string>
+    <string name="phase_commission_confirmed">Sua comissão está confirmada e você não precisa fazer mais nada.</string>
+    <string name="phase_awaiting_customer">O cliente ainda não finalizou a compra, então reenvie o link para ele concluir.</string>
+    <string name="phase_under_review">Estamos conferindo esta indicação, e você só precisa aguardar.</string>
+    <string name="phase_sale_reversed">A venda foi cancelada e, por isso, a comissão também foi cancelada.</string>
+    <string name="phase_criteria_not_met">Esta indicação não cumpriu as regras do programa e não vai gerar comissão.</string>
+    <string name="phase_status_updating">O status desta indicação está sendo atualizado, então volte mais tarde.</string>
 
     <!-- Mensagens de compartilhamento (UI-001, UI-002) -->
     <string name="share_message_partner">Conheça e contrate pelo meu link: %1$s</string>

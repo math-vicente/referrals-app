@@ -51,7 +51,7 @@ internal fun loadedDetail(detail: ReferralDetailUi = detailUi(), valuesHidden: B
     ReferralDetailUiState.Loaded(detail, valuesHidden)
 
 /** O texto da fase de Pendente (RN-18), como no `strings.xml`. */
-internal const val PENDING_PHASE = "O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir."
+internal const val PENDING_PHASE = "O cliente ainda não finalizou a compra, então reenvie o link para ele concluir."
 
 internal const val RESEND_LINK = "Reenviar link ao cliente"
 

@@ -44,7 +44,7 @@ class ReferralDetailTest {
     fun givenValid_whenRendered_thenShowsConfirmedPhaseAndNoButton() = runComposeUiTest {
         setDetailContent(loadedDetail(detailUi(status = ReferralStatus.VALID)))
 
-        onNodeWithText("Comissão confirmada. Você não precisa fazer nada.").assertIsDisplayed()
+        onNodeWithText("Sua comissão está confirmada e você não precisa fazer mais nada.").assertIsDisplayed()
         onNodeWithText(RESEND_LINK).assertDoesNotExist()
     }
 
@@ -68,10 +68,10 @@ class ReferralDetailTest {
     @Test
     fun givenInReviewReversedInvalidOrUnknown_whenRendered_thenShowsPhaseAndNoButton() = runComposeUiTest {
         val phases = mapOf(
-            ReferralStatus.IN_REVIEW to "Estamos verificando esta indicação. Você não precisa fazer nada agora.",
-            ReferralStatus.REVERSED to "A venda foi desfeita, e a comissão foi cancelada.",
-            ReferralStatus.INVALID to "A indicação não atendeu aos critérios do programa.",
-            ReferralStatus.UNKNOWN to "O status está em atualização. Volte mais tarde.",
+            ReferralStatus.IN_REVIEW to "Estamos conferindo esta indicação, e você só precisa aguardar.",
+            ReferralStatus.REVERSED to "A venda foi cancelada e, por isso, a comissão também foi cancelada.",
+            ReferralStatus.INVALID to "Esta indicação não cumpriu as regras do programa e não vai gerar comissão.",
+            ReferralStatus.UNKNOWN to "O status desta indicação está sendo atualizado, então volte mais tarde.",
         )
         val state = mutableStateOf(loadedDetail(detailUi(status = ReferralStatus.IN_REVIEW)))
         setDetailContent(state)

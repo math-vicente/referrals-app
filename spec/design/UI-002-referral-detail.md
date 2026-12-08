@@ -13,7 +13,7 @@ Define a anatomia, os estados, os textos pt-BR e a acessibilidade do detalhe da 
 │ Forma de pagamento   {forma de pagamento}    │ DetailRow
 │ Data da indicação    {data} às {hora}        │ DetailRow, locale e fuso do aparelho
 │ ┌──────────────────────────────────────────┐ │
-│ │ Em que fase está                         │ │ PhaseCard
+│ │ O que eu preciso fazer?                  │ │ PhaseCard
 │ │ {texto da fase do status (RN-18)}        │ │
 │ └──────────────────────────────────────────┘ │
 │ [ Reenviar link ao cliente ]                 │ só Pendente (RN-19)
@@ -37,7 +37,7 @@ Define a anatomia, os estados, os textos pt-BR e a acessibilidade do detalhe da 
 |---|---|
 | linhas | Produto · Canal · Forma de pagamento · Data da indicação (o status e o valor não têm rótulo: são a tag e o valor) |
 | data e hora | {data curta} às {hora curta}, pelo locale (pt-BR: "12/03/2026 às 11:42"; en-US: "3/12/26 às 11:42 AM", porque os textos são só pt-BR) |
-| bloco da fase | Em que fase está · os textos da RN-18, um por status |
+| bloco da fase | O que eu preciso fazer? · os textos da RN-18, um por status |
 | ação | Reenviar link ao cliente |
 | mensagem ao cliente | Oi, {primeiro nome}! Segue o link para concluir sua contratação: {link} · sem nome: Oi! Segue o link para concluir sua contratação: {link} |
 | não encontrado | Não encontramos esta indicação. · Voltar para a lista |
@@ -52,7 +52,7 @@ Os rótulos de status, canal, forma de pagamento, nome ausente e valor oculto s�
 |---|---|---|
 | `ReferralDetailTopBar` | nome do cliente (opcional), `onBack` | nome como heading; seta lida como "Voltar"; sem nome, só a seta |
 | `DetailRow` | rótulo, valor | um só foco por linha: "{rótulo}, {valor}" |
-| `PhaseCard` | texto da fase | título "Em que fase está" como heading; o texto é lido em seguida |
+| `PhaseCard` | texto da fase | título "O que eu preciso fazer?" como heading; o texto é lido em seguida |
 | `StatusTag` · `MoneyText` | ver UI-001 | ver UI-001 |
 | `StateMessage` | ícone, título, botão | ver UI-001 |
 | `DetailLoadingSkeleton` | — | anuncia "Carregando indicação" uma vez, em live region educada; os blocos não são lidos |

@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -47,7 +45,9 @@ import referrals.shared.generated.resources.name_missing
  *
  * Regras:
  * - Mostra o ícone da forma de pagamento, o nome, o produto, o canal, o valor, a tag de status e a seta.
- * - Sem produto, a linha do produto some, e a tag fica no lugar.
+ * - À esquerda ficam o nome, o produto e o canal, com o mesmo espaço entre eles. À direita ficam o valor e,
+ *   logo abaixo, a tag.
+ * - Sem produto, a linha do produto some.
  * - Para o leitor de tela, o item é um só foco, lido como frase: "{nome}, {status}, {valor}, {produto}, {canal},
  *   {forma de pagamento}", com a ação "ver detalhes" (RF-21, CA-38).
  * - Com fonte grande, o valor e a tag descem para baixo do nome quando não cabem (RF-28).
@@ -99,43 +99,37 @@ internal fun ReferralItem(item: ReferralItemUi, hidden: Boolean, onClick: () -> 
                 modifier = Modifier.size(dimens.size.iconSmall),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(dimens.space.xs), modifier = Modifier.weight(1f)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.SpaceBetween,
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(dimens.space.xs),
+            modifier = Modifier.weight(1f),
+        ) {
+            Column(
                 verticalArrangement = Arrangement.spacedBy(dimens.space.xs),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.padding(end = dimens.space.sm),
             ) {
                 Text(
                     text = name,
                     style = ReferralsTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.onSurface,
-                    modifier = Modifier.padding(end = dimens.space.sm),
                 )
+                if (item.product != null) {
+                    Text(text = item.product, style = ReferralsTheme.type.caption, color = colors.onSurfaceVariant)
+                }
+                Text(text = channel, style = ReferralsTheme.type.caption, color = colors.onSurfaceVariant)
+            }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(dimens.space.sm),
+            ) {
                 MoneyText(
                     text = item.amountText,
                     hidden = hidden,
                     style = ReferralsTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.onSurface,
                 )
+                StatusTag(status = item.status, textStyle = ReferralsTheme.type.tag)
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(dimens.space.xs),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (item.product != null) {
-                    Text(
-                        text = item.product,
-                        style = ReferralsTheme.type.caption,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(end = dimens.space.sm),
-                    )
-                } else {
-                    Spacer(Modifier.width(0.dp))
-                }
-                StatusTag(status = item.status)
-            }
-            Text(text = channel, style = ReferralsTheme.type.caption, color = colors.onSurfaceVariant)
         }
         Icon(
             painter = painterResource(Res.drawable.ic_chevron_right),

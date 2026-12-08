@@ -23,7 +23,7 @@ A tela vai de cima para baixo. A área branca tem a barra, os filtros, o resumo 
 │ ┌──────────────────────────────────────────┐ │
 │ │ ▥ Gabrielle V              R$ 310,00   › │ │ ícone de pagamento, nome, valor, seta
 │ │   T3 Ton Max               [Válida]      │ │ produto, tag de status
-│ │   Link de indicação                      │ │ canal
+│ │   Link de indicação                      │ │ canal; nome, produto e canal com o mesmo espaço (`space.xs`); a tag fica `space.sm` abaixo do valor
 │ └──────────────────────────────────────────┘ │
 └──────────────────────────────────────────────┘
 ```
@@ -82,7 +82,7 @@ Os valores ficam no código, só em tema claro, tirados do layout de referência
 | `color.skeleton` | blocos do Carregando |
 | `space.xs` a `space.xl` · `radius.card` · `radius.chip` | espaçamento e cantos |
 | `size.touchMin` = 48 dp | alvo mínimo |
-| `type.title` · `type.amount` · `type.body` · `type.caption` · `type.header` | tipografia |
+| `type.title` · `type.amount` · `type.body` · `type.caption` · `type.header` · `type.tag` | tipografia; `type.tag` (12 sp, seminegrito) é o rótulo da tag no item da lista |
 
 ## Componentes
 | Componente | Entradas | Acessibilidade |
@@ -90,11 +90,11 @@ Os valores ficam no código, só em tema claro, tirados do layout de referência
 | `ReferralsTopBar` | título, `onBack?` | título como heading |
 | `FilterBar` | filtros, filtro ativo, valores ocultos, habilitado | rótulo com a seleção; alvos de 48 dp |
 | `FilterSheet` | grupos a mostrar, filtros atuais | opções com o estado selecionado |
-| `SummaryCard` | rótulo da quantidade, quantidade, valor total, oculto | live region educada; valor oculto lido como "valor oculto" |
+| `SummaryCard` | rótulo da quantidade, quantidade, valor total, oculto | live region educada; valor oculto lido como "valor oculto"; um traço vertical fino separa as duas colunas, e some quando elas empilham |
 | `DailyMissionCard` | ao tocar em compartilhar | título como heading; botão com foco próprio |
-| `DayHeader` | data formatada, é hoje | heading, lido sem caixa alta: o componente põe o texto em caixa alta só no desenho, e a semântica leva o texto original |
+| `DayHeader` | data formatada, é hoje | recuo esquerdo `space.xl`; heading, lido sem caixa alta: o componente põe o texto em caixa alta só no desenho, e a semântica leva o texto original |
 | `ReferralItem` | dados do item formatados, oculto, ao tocar | um só foco, lido como frase, com a ação "ver detalhes" |
-| `StatusTag` | status | o rótulo sempre visível; comum às duas telas |
+| `StatusTag` | status, estilo do texto (opcional) | o rótulo sempre visível; comum às duas telas; no item da lista usa `type.tag`, e no detalhe o padrão `type.caption` |
 | `MoneyText` | valor formatado, oculto | lê "valor oculto" quando mascarado; comum às duas telas |
 | `StateMessage` | ilustração ou ícone, título, texto, botão principal, botão secundário opcional | título como heading; live region |
 | `LoadingSkeleton` | — | anuncia "Carregando indicações" uma vez; os blocos não são lidos |

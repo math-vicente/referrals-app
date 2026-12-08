@@ -18,7 +18,7 @@ import referrals.shared.generated.resources.Res
 import referrals.shared.generated.resources.phase_title
 
 /**
- * O bloco "Em que fase está" do detalhe (RF-32, UI-002).
+ * O bloco "O que eu preciso fazer?" do detalhe (RF-32, UI-002).
  * Serve para explicar ao parceiro o que o status significa e o que ele pode fazer.
  * Passe o [text] da fase, lido do `strings.xml` a partir da `ReferralGuidance`.
  *

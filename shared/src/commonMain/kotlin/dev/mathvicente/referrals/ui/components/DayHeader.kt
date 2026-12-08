@@ -37,7 +37,7 @@ internal fun DayHeader(dateText: String, isToday: Boolean, modifier: Modifier = 
                 heading()
                 contentDescription = text
             }
-            .padding(start = dimens.space.lg, end = dimens.space.lg, top = dimens.space.lg, bottom = dimens.space.sm),
+            .padding(start = dimens.space.xl, end = dimens.space.lg, top = dimens.space.lg, bottom = dimens.space.sm),
     ) {
         Text(
             text = text.uppercase(),

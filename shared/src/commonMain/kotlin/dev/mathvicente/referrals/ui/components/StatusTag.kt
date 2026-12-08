@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import dev.mathvicente.referrals.domain.ReferralStatus
 import dev.mathvicente.referrals.ui.theme.ReferralsTheme
@@ -15,18 +16,23 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A tag colorida com o status da indicação, comum às duas telas (UI-001).
  * Serve para o parceiro ver o status de relance.
- * Passe o [status]: o rótulo e as cores saem dele.
+ * Passe o [status]: o rótulo e as cores saem dele. O [textStyle] muda só o texto: o item da lista passa
+ * `ReferralsTheme.type.tag`, e o detalhe fica com o padrão.
  *
  * Regras:
  * - O rótulo fica sempre visível: o status nunca depende só da cor (RF-27, CA-41).
  */
 @Composable
-internal fun StatusTag(status: ReferralStatus, modifier: Modifier = Modifier) {
+internal fun StatusTag(
+    status: ReferralStatus,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle = ReferralsTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+) {
     val colors = status.tagColors()
     val dimens = ReferralsTheme.dimens
     Text(
         text = stringResource(status.label),
-        style = ReferralsTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+        style = textStyle,
         color = colors.content,
         modifier = modifier
             .background(colors.container, RoundedCornerShape(dimens.radius.chip))

@@ -104,7 +104,7 @@ internal fun DayHeaderSkeleton() {
         modifier = Modifier
             .fillMaxWidth()
             .background(ReferralsTheme.colors.background)
-            .padding(start = dimens.space.lg, end = dimens.space.lg, top = dimens.space.lg, bottom = dimens.space.sm),
+            .padding(start = dimens.space.xl, end = dimens.space.lg, top = dimens.space.lg, bottom = dimens.space.sm),
     ) {
         SkeletonBlock(width = 160.dp, height = lineHeight(ReferralsTheme.type.header))
     }
@@ -115,8 +115,8 @@ internal fun DayHeaderSkeleton() {
  * O [LoadingSkeleton] repete este bloco 3 vezes.
  *
  * Regras:
- * - As 3 linhas têm a altura das linhas do `ReferralItem`: o nome e o valor, o produto e a tag (com o padding
- *   da tag) e o canal.
+ * - Segue as duas colunas do `ReferralItem`: à esquerda o nome, o produto e o canal; à direita o valor e a tag
+ *   (com o padding da tag), cada bloco com a altura da linha real.
  */
 @Composable
 internal fun ItemSkeleton() {
@@ -125,6 +125,7 @@ internal fun ItemSkeleton() {
     val type = ReferralsTheme.type
     val body = lineHeight(type.body)
     val caption = lineHeight(type.caption)
+    val tag = lineHeight(type.tag)
     Box(modifier = Modifier.fillMaxWidth().background(colors.background)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -137,17 +138,16 @@ internal fun ItemSkeleton() {
         ) {
             Box(modifier = Modifier.size(40.dp).background(colors.skeleton, CircleShape))
             Column(verticalArrangement = Arrangement.spacedBy(dimens.space.xs), modifier = Modifier.weight(1f)) {
-                Row {
-                    SkeletonBlock(width = 120.dp, height = body)
-                    Spacer(Modifier.weight(1f))
-                    SkeletonBlock(width = 72.dp, height = body)
-                }
-                // O padding vertical da tag, aplicado como no `StatusTag`, para arredondar os pixels igual: a linha
-                // fica com a mesma altura da linha real.
-                Box(modifier = Modifier.padding(vertical = dimens.space.xs)) {
-                    SkeletonBlock(width = 96.dp, height = caption)
-                }
+                SkeletonBlock(width = 120.dp, height = body)
+                SkeletonBlock(width = 96.dp, height = caption)
                 SkeletonBlock(width = 112.dp, height = caption)
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(dimens.space.sm)) {
+                SkeletonBlock(width = 72.dp, height = body)
+                // O padding vertical da tag, aplicado como no `StatusTag`, para arredondar os pixels igual.
+                Box(modifier = Modifier.padding(vertical = dimens.space.xs)) {
+                    SkeletonBlock(width = 56.dp, height = tag)
+                }
             }
         }
     }

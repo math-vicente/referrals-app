@@ -130,7 +130,7 @@ internal val PaymentMethod.label: StringResource
 
 /**
  * O texto da fase: o que o status significa e o que o parceiro pode fazer.
- * Aparece no bloco "Em que fase está" do detalhe (RN-18).
+ * Aparece no bloco "O que eu preciso fazer?" do detalhe (RN-18).
  */
 internal val ReferralGuidance.text: StringResource
     get() = when (this) {

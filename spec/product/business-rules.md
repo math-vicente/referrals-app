@@ -77,12 +77,12 @@ Define, de forma exata, cada status, filtro, período, agrupamento, soma e estad
 
 | Status | Fase | Ação |
 |---|---|---|
-| Válida | Comissão confirmada. Você não precisa fazer nada. | — |
-| Pendente | O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir. | Reenviar link ao cliente |
-| Em análise | Estamos verificando esta indicação. Você não precisa fazer nada agora. | — |
-| Estornada | A venda foi desfeita, e a comissão foi cancelada. | — |
-| Inválida | A indicação não atendeu aos critérios do programa. | — |
-| Em atualização | O status está em atualização. Volte mais tarde. | — |
+| Válida | Sua comissão está confirmada e você não precisa fazer mais nada. | — |
+| Pendente | O cliente ainda não finalizou a compra, então reenvie o link para ele concluir. | Reenviar link ao cliente |
+| Em análise | Estamos conferindo esta indicação, e você só precisa aguardar. | — |
+| Estornada | A venda foi cancelada e, por isso, a comissão também foi cancelada. | — |
+| Inválida | Esta indicação não cumpriu as regras do programa e não vai gerar comissão. | — |
+| Em atualização | O status desta indicação está sendo atualizado, então volte mais tarde. | — |
 
 - **RN-19: só uma ação real.** Só o status Pendente tem ação. Nenhum outro status mostra botão.
 
