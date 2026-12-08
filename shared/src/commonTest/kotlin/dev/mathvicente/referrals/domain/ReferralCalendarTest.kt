@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 class ReferralCalendarTest {
 
@@ -21,5 +22,13 @@ class ReferralCalendarTest {
         val today = calendarAt("2026-03-13T02:30:00Z").today()
 
         assertEquals(LocalDate(2026, 3, 12), today)
+    }
+
+    /** RN-03 e RF-31: a data e a hora locais do detalhe vêm do fuso injetado: 14:42 em UTC é 11:42 em São Paulo. */
+    @Test
+    fun givenSaoPaulo_whenGettingLocalDateTime_thenConvertsFromUtc() {
+        val local = calendarAt().localDateTime(Instant.parse("2026-03-12T14:42:10Z"))
+
+        assertEquals(LocalDateTime(2026, 3, 12, 11, 42, 10), local)
     }
 }

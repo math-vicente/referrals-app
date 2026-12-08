@@ -24,7 +24,7 @@ shared/
     ├── commonMain/kotlin/<pacote>/
     │   ├── data/           DTO, mapper, fonte, ReferralsRepositoryImpl, ConsoleAnalyticsTracker
     │   ├── domain/         modelos, ReferralsRepository, AnalyticsTracker, ReferralCalendar, use cases
-    │   ├── presentation/   ViewModels, UiState, formatadores (interfaces), ShareLauncher (interface), mensagens de compartilhamento
+    │   ├── presentation/   ViewModels, UiState, formatadores (interfaces), ShareLauncher e ShareMessages (interfaces)
     │   ├── ui/             telas, componentes, tema e tokens, navegação
     │   ├── debug/          DebugScenario e a lista de cenários
     │   └── di/             AppContainer
@@ -46,7 +46,7 @@ gradle/libs.versions.toml   todas as versões
 | `ui` | telas `Screen` (stateful) e `Content` (stateless), componentes, tema, `NavHost` | `presentation` | regra de negócio, formatação, relógio |
 
 ## Domínio
-- **`ReferralCalendar(clock, timeZone)`** fornece `today()` e `localDate(instant)`. É o único lugar que conhece o relógio e o fuso (RN-03).
+- **`ReferralCalendar(clock, timeZone)`** fornece `today()`, `localDate(instant)` e `localDateTime(instant)`. É o único lugar que conhece o relógio e o fuso (RN-03).
 - **Use cases:** classes com `operator fun invoke`.
 
 | Use case | Entrada → saída | Regras |
@@ -85,7 +85,10 @@ sealed interface ReferralsContent {
 - **Uma lista em memória:** o ViewModel guarda a lista carregada. Cada mudança de filtro chama `FilterReferralsUseCase` uma vez, e o recorte alimenta o resumo e os grupos (RN-11).
 - **Textos prontos:** os modelos `SummaryUi`, `DayGroupUi` e `ReferralItemUi` levam o dinheiro e a data já formatados. Os rótulos fixos (status, canal, períodos) vêm de `strings.xml` na UI, por enum.
 - **`ReferralDetailViewModel(id, valuesHidden)`:** expõe `StateFlow<ReferralDetailUiState>` (`Loading`, `NotFound`, `Loaded`) e a função `resendLink()`. Ele registra `referral_detail_opened` uma vez, quando chega em `Loaded`.
-- **Compartilhamento:** o ViewModel monta a mensagem e chama `ShareLauncher.share(text)`. Ele também registra `referral_link_shared`. Não há canal de efeitos.
+- **Compartilhamento:** o ViewModel escolhe a mensagem, pede o texto à interface `ShareMessages` e chama `ShareLauncher.share(text)`. Ele também registra `referral_link_shared`. Não há canal de efeitos.
+  - Os textos das mensagens ficam no `strings.xml`. A implementação `ResourceShareMessages`, no pacote `ui`, lê esses textos pelo Compose Resources. O `presentation` só conhece a interface.
+  - O primeiro nome da mensagem ao cliente segue a [UI-002](../design/UI-002-referral-detail.md).
+- **Ocultar valores:** os modelos levam sempre o texto formatado, e o estado leva `areValuesHidden`. A máscara e a leitura "valor oculto" são do componente `MoneyText`, na UI.
 - **Sem rede:** o compartilhamento usa só o `PartnerLink` do `AppContainer` e a folha do sistema. `shareLink(SharePlacement.ERROR_STATE)` funciona mesmo sem nenhuma indicação carregada (RN-22).
 
 ## Montagem de dependências
@@ -103,8 +106,12 @@ sealed interface ReferralsContent {
 | Interface | Android (`androidMain`) | iOS (`iosMain`) |
 |---|---|---|
 | `MoneyFormatter` | `NumberFormat.getCurrencyInstance(Locale.getDefault())` com a moeda BRL | `NSNumberFormatter` em estilo moeda, com `currencyCode = "BRL"` e o locale atual |
-| `DateFormatter` | `DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)` e data com hora curta | `NSDateFormatter` com `dateStyle` longo e data com hora curta |
+| `DateFormatter` | `DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)` e `SHORT`, e `ofLocalizedTime(FormatStyle.SHORT)` | `NSDateFormatter` com `dateStyle` longo e curto, e `timeStyle` curto |
 | `ShareLauncher` | `Intent.ACTION_SEND` com chooser | `UIActivityViewController` |
+
+- O `DateFormatter` tem 3 funções: `formatLongDate(LocalDate)`, para o cabeçalho do dia, e `formatShortDate(LocalDate)` e `formatShortTime(LocalTime)`, para o detalhe. Ele recebe a data e a hora já locais, vindas do `ReferralCalendar`, e não converte fuso. A UI monta "Hoje, {data}" e "{data} às {hora}" com os textos do `strings.xml`.
+- Os formatadores leem o locale do aparelho a cada chamada, por um provedor injetável. Os testes injetam pt-BR e en-US.
+- O valor chega ao formatador nativo sem ponto flutuante: `BigDecimal` no Android e `NSDecimalNumber` no iOS.
 
 As capacidades nativas entram por interface, e não por `expect`/`actual`. Assim, o `commonTest` usa fakes.
 
@@ -123,7 +130,7 @@ As capacidades nativas entram por interface, e não por `expect`/`actual`. Assim
 - O host informa se é debug. O Android usa a flag de app depurável, e o iOS usa `#if DEBUG` no Swift. No debug, o app abre a lista de cenários, e a seta voltar da Tela de Indicações dos Parceiros retorna a ela. No release, o app abre direto a Tela de Indicações dos Parceiros.
 
 ## Bibliotecas
-As versões ficam só em `gradle/libs.versions.toml`.
+As versões ficam só em `gradle/libs.versions.toml`. O Android exige no mínimo a API 26, porque o `kotlinx-datetime` e o `DateTimeFormatter` usam `java.time`, sem desugaring.
 - Kotlin Multiplatform e Compose Multiplatform, com Compose Resources.
 - `kotlinx-serialization-json`, `kotlinx-datetime` e `kotlinx-coroutines`.
 - `lifecycle-viewmodel-compose` (AndroidX) e `navigation-compose` (JetBrains), multiplataforma.

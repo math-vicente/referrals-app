@@ -19,6 +19,7 @@ Define o detalhe da indicação, aberto pela seta do item. O detalhe mostra os d
 | Situação | Comportamento |
 |---|---|
 | a indicação não está mais na lista carregada | o detalhe mostra "Não encontramos esta indicação." e o botão "Voltar para a lista" |
+| a lista não estava carregada, e a nova leitura falha | Não encontrado, como acima |
 | a indicação não tem produto | a linha Produto some |
 | o canal ou a forma de pagamento é desconhecido | o detalhe mostra "Outro canal" ou "Forma de pagamento não informada" |
 | o status é "Em atualização" | o texto da fase pede para voltar mais tarde, sem botão |

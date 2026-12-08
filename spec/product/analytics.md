@@ -14,8 +14,8 @@ Define a métrica norte, as 3 métricas de apoio e os eventos que alimentam cada
 ## Eventos
 | Evento | Quando dispara | Propriedades |
 |---|---|---|
-| `referrals_screen_viewed` | uma vez por abertura, quando a tela sai de Carregando | `content` (`loaded`, `no_results`, `empty`, `error`), `daily_mission_visible` (sim ou não), `item_count`, `unknown_count`, `discarded_count` |
-| `referrals_filter_applied` | o parceiro escolhe uma opção, ou toca em "Limpar filtros" | `filter` (`status`, `period`, `clear`), `value` (código da opção, como `pending` ou `last_30_days`), `result_count` |
+| `referrals_screen_viewed` | uma vez por leitura, quando a tela sai de Carregando: na abertura e em cada "Tentar novamente". Trocar de filtro ou voltar do detalhe não dispara | `content` (`loaded`, `no_results`, `empty`, `error`), `daily_mission_visible` (sim ou não), `item_count`, `unknown_count`, `discarded_count` |
+| `referrals_filter_applied` | o parceiro escolhe uma opção, ou toca em "Limpar filtros", e o filtro **muda**. Escolher a opção já selecionada, ou limpar com os filtros no padrão, não dispara | `filter` (`status`, `period`, `clear`), `value` (código da opção, como `pending` ou `last_30_days`; não existe com `filter=clear`), `result_count` |
 | `referral_detail_opened` | uma vez, quando o detalhe carrega a indicação | `status` (`valid`, `pending`, `in_review`, `reversed`, `invalid`, `unknown`) |
 | `referral_link_shared` | o parceiro toca num botão de compartilhar o link | `placement` (`daily_mission`, `empty_state`, `error_state`, `detail`) |
 
@@ -25,6 +25,10 @@ Define a métrica norte, as 3 métricas de apoio e os eventos que alimentam cada
   - `discarded_count` são os itens descartados pelo contrato ([data-source.md](data-source.md)).
 
   Com `content=error`, as três contagens valem 0.
+- **Códigos:**
+  - `value` de status: `all` (Todos), `valid`, `pending`, `in_review`, `reversed`, `invalid`;
+  - `value` de período: `all_time`, `current_month`, `previous_month`, `last_30_days`, `last_90_days`, `last_180_days`;
+  - `daily_mission_visible`: `true` ou `false`.
 - **Globais:** todo evento leva `platform` (`android`, `ios`).
 - **Nomes:** os eventos e as propriedades usam snake_case. Os valores de enum ficam em minúsculas.
 
@@ -43,7 +47,7 @@ Define a métrica norte, as 3 métricas de apoio e os eventos que alimentam cada
 - Os testes usam um `FakeAnalyticsTracker`, que guarda os eventos recebidos.
 
 ## Critérios de aceite
-- **CA-52:** Dado que a tela sai de Carregando, então `referrals_screen_viewed` dispara uma vez, com o `content` do estado, `daily_mission_visible` certo e as três contagens.
+- **CA-52:** Dado que a tela sai de Carregando (na abertura ou depois de "Tentar novamente"), então `referrals_screen_viewed` dispara uma vez, com o `content` do estado, `daily_mission_visible` certo e as três contagens.
 - **CA-53:** Dado um arquivo com um item de status desconhecido e um item sem `amount`, então `referrals_screen_viewed` traz `unknown_count=1` e `discarded_count=1`.
 - **CA-54:** Dado que o parceiro escolhe o status Pendente, então `referrals_filter_applied` dispara com `filter=status`, `value=pending` e o tamanho do recorte em `result_count`.
 - **CA-55:** Dado que o parceiro toca em "Limpar filtros", então `referrals_filter_applied` dispara com `filter=clear`.

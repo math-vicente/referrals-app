@@ -1,3 +1,6 @@
 <resources>
     <string name="referrals_title">Indicações</string>
+    <string name="share_message_partner">Conheça e contrate pelo meu link: %1$s</string>
+    <string name="share_message_customer">Oi, %1$s! Segue o link para concluir sua contratação: %2$s</string>
+    <string name="share_message_customer_no_name">Oi! Segue o link para concluir sua contratação: %1$s</string>
 </resources>

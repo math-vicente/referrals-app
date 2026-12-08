@@ -34,11 +34,13 @@ Define a anatomia, os estados, os textos pt-BR e a acessibilidade do detalhe da 
 | Chave | Texto |
 |---|---|
 | linhas | Status · Valor · Produto · Canal · Forma de pagamento · Data da indicação |
-| data e hora | {data curta} às {hora curta}, pelo locale (pt-BR: "12/03/2026 às 11:42") |
+| data e hora | {data curta} às {hora curta}, pelo locale (pt-BR: "12/03/2026 às 11:42"; en-US: "3/12/26 às 11:42 AM", porque os textos são só pt-BR) |
 | bloco da fase | Em que fase está · os textos da RN-18, um por status |
 | ação | Reenviar link ao cliente |
 | mensagem ao cliente | Oi, {primeiro nome}! Segue o link para concluir sua contratação: {link} · sem nome: Oi! Segue o link para concluir sua contratação: {link} |
 | não encontrado | Não encontramos esta indicação. · Voltar para a lista |
+
+O **primeiro nome** é o nome sem os espaços das pontas, até o primeiro espaço ("Gabrielle V" → "Gabrielle"). Sem nome, vale a variante sem nome.
 
 Os rótulos de status, canal, forma de pagamento e valor oculto são os da UI-001.
 

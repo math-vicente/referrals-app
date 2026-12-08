@@ -66,7 +66,7 @@
 ### 7. Eventos no console
 | # | Ação | Conferir |
 |---|---|---|
-| 7.1 | Repetir 1.1, 1.3 e 1.5 | `referrals_screen_viewed content=loaded item_count=40 unknown_count=0 discarded_count=0`, `referrals_filter_applied filter=period value=current_month result_count=18`, `referrals_filter_applied filter=clear` |
+| 7.1 | Repetir 1.1, 1.3 e 1.5 | `referrals_screen_viewed content=loaded item_count=40 unknown_count=0 discarded_count=0`, `referrals_filter_applied filter=period value=current_month result_count=18`, `referrals_filter_applied filter=clear result_count=40` |
 | 7.2 | Repetir 1.13 | `referral_detail_opened status=pending` duas vezes, e `referral_link_shared placement=detail`; nenhum nome, `id` nem valor em dinheiro |
 
 ## Resultado

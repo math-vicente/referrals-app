@@ -3,6 +3,7 @@ package dev.mathvicente.referrals.domain
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
@@ -19,5 +20,8 @@ class ReferralCalendar(
     fun today(): LocalDate = clock.todayIn(timeZone)
 
     /** A data local de um instante, no fuso injetado. */
-    fun localDate(instant: Instant): LocalDate = instant.toLocalDateTime(timeZone).date
+    fun localDate(instant: Instant): LocalDate = localDateTime(instant).date
+
+    /** A data e a hora locais de um instante, no fuso injetado. O detalhe mostra a hora (RF-31). */
+    fun localDateTime(instant: Instant): LocalDateTime = instant.toLocalDateTime(timeZone)
 }
