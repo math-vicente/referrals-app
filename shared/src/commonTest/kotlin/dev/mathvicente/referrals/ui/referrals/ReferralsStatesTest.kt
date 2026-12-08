@@ -1,22 +1,39 @@
 package dev.mathvicente.referrals.ui.referrals
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import dev.mathvicente.referrals.domain.PaymentMethod
 import dev.mathvicente.referrals.domain.PeriodFilter
 import dev.mathvicente.referrals.domain.ReferralStatus
 import dev.mathvicente.referrals.domain.SharePlacement
 import dev.mathvicente.referrals.domain.StatusFilter
 import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
+import dev.mathvicente.referrals.ui.components.DayHeaderSkeleton
+import dev.mathvicente.referrals.ui.components.ItemSkeleton
+import dev.mathvicente.referrals.ui.components.SummarySkeleton
+import dev.mathvicente.referrals.ui.theme.ReferralsDimens
+import dev.mathvicente.referrals.ui.theme.ReferralsTheme
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -51,6 +68,75 @@ class ReferralsStatesTest {
         onNodeWithContentDescription(SUMMARY_SENTENCE).assertIsDisplayed()
         onNodeWithContentDescription(ITEM_SENTENCE).assertIsDisplayed()
         onNodeWithContentDescription("Período, Todo o período").assertIsEnabled()
+    }
+
+    /**
+     * CA-25 (RF-14, UI-001 Estados): o skeleton tem o tamanho e a posição do conteúdo. Com a fonte em 100%, a área
+     * branca do resumo, o cabeçalho do dia e cada um dos 3 itens ocupam o mesmo lugar no Carregando e no Com
+     * conteúdo: nada se move quando o conteúdo chega. Os blocos do skeleton não têm semântica (são lidos como um só
+     * nó), por isso as peças são medidas à parte e somadas a partir do topo do skeleton.
+     */
+    @Test
+    fun givenLoadingSkeletonAndLoadedList_whenContentArrives_thenBlocksKeepSizeAndPosition() = runComposeUiTest {
+        val showPieces = mutableStateOf(false)
+        val state = mutableStateOf(stateOf(ReferralsContent.Loading))
+        setReferralsContent(state) { content ->
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+                if (showPieces.value) {
+                    ReferralsTheme {
+                        Column {
+                            Box(Modifier.testTag("summary")) { SummarySkeleton() }
+                            Box(Modifier.testTag("header")) { DayHeaderSkeleton() }
+                            repeat(3) { Box(Modifier.testTag("item$it")) { ItemSkeleton() } }
+                        }
+                    }
+                } else {
+                    content()
+                }
+            }
+        }
+
+        val skeleton = onNodeWithContentDescription("Carregando indicações").getBoundsInRoot()
+
+        state.value = loadedState(
+            groups = listOf(
+                groupUi(
+                    items = listOf(
+                        itemUi(id = "1"),
+                        itemUi(id = "2", name = "Joca C", status = ReferralStatus.PENDING, paymentMethod = PaymentMethod.CARD),
+                        itemUi(id = "3", name = "Thay S", status = ReferralStatus.PENDING),
+                    ),
+                ),
+            ),
+        )
+        waitForIdle()
+        val header = onNodeWithContentDescription("Hoje, 12 de março de 2026").getBoundsInRoot()
+        val cards = listOf("Gabrielle V,", "Joca C,", "Thay S,").map {
+            onNode(hasContentDescription(it, substring = true)).getBoundsInRoot()
+        }
+
+        showPieces.value = true
+        waitForIdle()
+        val summaryPiece = onNodeWithTag("summary").getBoundsInRoot()
+        val headerPiece = onNodeWithTag("header").getBoundsInRoot()
+        val itemPieces = (0 until 3).map { onNodeWithTag("item$it").getBoundsInRoot() }
+
+        val top = skeleton.top
+        val gap = ReferralsDimens().space.xs
+        assertSameDp(header.top - top, summaryPiece.bottom - summaryPiece.top, "área branca do resumo")
+        assertSameDp(header.top - top, headerPiece.top, "topo do cabeçalho")
+        assertSameDp(header.bottom - header.top, headerPiece.bottom - headerPiece.top, "altura do cabeçalho")
+        cards.zip(itemPieces).forEachIndexed { index, (card, piece) ->
+            assertSameDp(card.top - top, piece.top + gap, "topo do item ${index + 1}")
+            assertSameDp(card.bottom - card.top, piece.bottom - piece.top - gap * 2, "altura do item ${index + 1}")
+        }
+        assertSameDp(skeleton.bottom - skeleton.top, itemPieces.last().bottom, "altura do skeleton")
+    }
+
+    /** As medidas vêm de pixels arredondados: meio dp de folga. */
+    private fun assertSameDp(expected: Dp, actual: Dp, what: String) {
+        assertTrue(abs(expected.value - actual.value) <= 0.5f, "$what: esperado $expected, veio $actual")
     }
 
     /** CA-26 (RF-15): no Erro, "Tentar novamente" chama a nova leitura; quando o conteúdo chega, a lista aparece. */

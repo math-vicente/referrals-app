@@ -72,12 +72,14 @@
 ## Resultado
 | Bloco | Android | iOS |
 |---|---|---|
-| 1. Padrão | | |
-| 2. Sem indicação hoje | | |
-| 3. Primeira vez | | |
-| 4. Erro e depois sucesso | | |
-| 5. Carregamento lento | | |
+| 1. Padrão | ✅ | |
+| 2. Sem indicação hoje | ✅ | |
+| 3. Primeira vez | ✅ | |
+| 4. Erro e depois sucesso | ✅ | |
+| 5. Carregamento lento | ✅ | |
 | 6. Locale, acessibilidade e fonte | | |
-| 7. Eventos | | |
+| 7. Eventos | ✅ | |
+
+Android rodado em 08/12/2026 sobre `3be6eb1` com as correções do passo 8, no emulador API 36, com o app em pt-BR pelo idioma por app. No bloco 6 do Android, o 6.1 e o 6.3 passaram, e o 6.2 passou na semântica (content-desc); falta ouvir o TalkBack.
 
 Marque ✅ ou ❌. Um ❌ leva uma nota curta do que foi visto. A entrega está aceita quando todas as células estão ✅.

@@ -130,6 +130,7 @@ sealed interface ReferralsContent {
 - O `DateFormatter` tem 3 funções: `formatLongDate(LocalDate)`, para o cabeçalho do dia, e `formatShortDate(LocalDate)` e `formatShortTime(LocalTime)`, para o detalhe. Ele recebe a data e a hora já locais, vindas do `ReferralCalendar`, e não converte fuso. A UI monta "Hoje, {data}" e "{data} às {hora}" com os textos do `strings.xml`.
 - Os formatadores leem o locale do aparelho a cada chamada, por um provedor injetável. Os testes injetam pt-BR e en-US.
 - O valor chega ao formatador nativo sem ponto flutuante: `BigDecimal` no Android e `NSDecimalNumber` no iOS.
+- No iOS, o locale atual junta o idioma do app com a região do aparelho. O `Info.plist` declara `CFBundleLocalizations` com `pt-BR` e `en`. Assim, o aparelho em pt-BR dá `pt_BR`, e em en-US dá `en_US`. Os textos continuam só em pt-BR (RF-20).
 
 As capacidades nativas entram por interface, e não por `expect`/`actual`. Assim, o `commonTest` usa fakes.
 
