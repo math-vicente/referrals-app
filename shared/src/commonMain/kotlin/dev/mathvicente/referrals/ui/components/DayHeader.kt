@@ -21,7 +21,7 @@ import referrals.shared.generated.resources.day_header_today
  * (RF-22, CA-39).
  */
 @Composable
-fun DayHeader(dateText: String, isToday: Boolean, modifier: Modifier = Modifier) {
+internal fun DayHeader(dateText: String, isToday: Boolean, modifier: Modifier = Modifier) {
     val text = if (isToday) stringResource(Res.string.day_header_today, dateText) else dateText
     val dimens = ReferralsTheme.dimens
     Box(

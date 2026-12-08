@@ -19,7 +19,7 @@ import dev.mathvicente.referrals.ui.theme.ReferralsTheme
  * e o ícone dentro dele é decorativo.
  */
 @Composable
-fun TouchIconButton(
+internal fun TouchIconButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

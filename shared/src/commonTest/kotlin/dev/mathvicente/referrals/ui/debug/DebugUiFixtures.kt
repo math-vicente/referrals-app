@@ -12,7 +12,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import dev.mathvicente.referrals.debug.DebugScenario
 
 /** O que o leitor de tela lê em cada linha da lista de cenários: "{nome}. {descrição}" (UI-001, Lista de cenários). */
-val SCENARIO_SENTENCES: Map<DebugScenario, String> = linkedMapOf(
+internal val SCENARIO_SENTENCES: Map<DebugScenario, String> = linkedMapOf(
     DebugScenario.DEFAULT to "Padrão. Arquivo real. Hoje é 12/03/2026.",
     DebugScenario.NO_REFERRAL_TODAY to "Sem indicação hoje. Arquivo real. Hoje é 15/06/2026.",
     DebugScenario.FIRST_TIME to "Primeira vez. Nenhuma indicação. Hoje é 12/03/2026.",
@@ -21,11 +21,11 @@ val SCENARIO_SENTENCES: Map<DebugScenario, String> = linkedMapOf(
     DebugScenario.SLOW_LOADING to "Carregamento lento. A leitura demora 2 segundos. Hoje é 12/03/2026.",
 )
 
-const val SCENARIOS_TITLE = "Cenários de debug"
+internal const val SCENARIOS_TITLE = "Cenários de debug"
 
 /** Mostra o [content] com um dono de ViewModels, se a plataforma do teste não fornecer um. */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.setContentWithViewModelOwner(content: @Composable () -> Unit) {
+internal fun ComposeUiTest.setContentWithViewModelOwner(content: @Composable () -> Unit) {
     setContent {
         val owner = LocalViewModelStoreOwner.current ?: remember { TestViewModelStoreOwner() }
         CompositionLocalProvider(LocalViewModelStoreOwner provides owner) { content() }
@@ -34,7 +34,7 @@ fun ComposeUiTest.setContentWithViewModelOwner(content: @Composable () -> Unit) 
 
 /** Espera o nó aparecer: os ViewModels publicam o estado pelo `viewModelScope`, e a navegação compõe a rota nova. */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher) = run {
+internal fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher) = run {
     waitUntil(timeoutMillis = 5_000) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     onNode(matcher)
 }

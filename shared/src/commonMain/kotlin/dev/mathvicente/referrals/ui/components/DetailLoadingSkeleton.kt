@@ -25,7 +25,7 @@ import referrals.shared.generated.resources.detail_loading
  * Não há animação. O conjunto é um só nó, que anuncia "Carregando indicação" uma vez; os blocos não são lidos.
  */
 @Composable
-fun DetailLoadingSkeleton(modifier: Modifier = Modifier) {
+internal fun DetailLoadingSkeleton(modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.detail_loading)
     val dimens = ReferralsTheme.dimens
     Column(

@@ -9,6 +9,9 @@ plugins {
 }
 
 kotlin {
+    // Só os pontos de entrada dos hosts são públicos; o resto da feature é `internal` (system-design, Camadas).
+    explicitApi()
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -77,11 +80,11 @@ dependencies {
 }
 
 // Os testes de UI (pacote `ui`) precisam de um dispositivo: rodam no emulador e no simulador iOS (ADR-0004).
-// O teste do arquivo real lê `Res.readBytes`, que no Android só acha o recurso no dispositivo.
+// Os testes do arquivo real (`Statements*`) leem `Res.readBytes`, que no Android só acha o recurso no dispositivo.
 tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
     filter {
         excludeTestsMatching("dev.mathvicente.referrals.ui.*")
-        excludeTestsMatching("dev.mathvicente.referrals.data.StatementsFileTest")
+        excludeTestsMatching("dev.mathvicente.referrals.data.Statements*")
         isFailOnNoMatchingTests = false
     }
 }

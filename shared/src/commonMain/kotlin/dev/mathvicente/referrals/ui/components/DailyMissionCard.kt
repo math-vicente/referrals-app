@@ -34,7 +34,7 @@ import referrals.shared.generated.resources.share_my_link
  * próprio e alvo de 48 dp. O toque compartilha o link do parceiro (RN-20).
  */
 @Composable
-fun DailyMissionCard(onShare: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DailyMissionCard(onShare: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ReferralsTheme.colors
     val dimens = ReferralsTheme.dimens
     Column(

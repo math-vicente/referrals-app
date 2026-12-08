@@ -7,7 +7,7 @@ import kotlin.jvm.JvmInline
  * As somas são em [Long] e nunca arredondam. Nunca use ponto flutuante para valor.
  */
 @JvmInline
-value class Money(val cents: Long) {
+internal value class Money(val cents: Long) {
 
     operator fun plus(other: Money): Money = Money(cents + other.cents)
 

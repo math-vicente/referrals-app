@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 
 /** Os tokens de espaço, de canto e de tamanho da UI-001. */
 @Immutable
-data class ReferralsDimens(
+internal data class ReferralsDimens(
     val space: Space = Space(),
     val radius: Radius = Radius(),
     val size: Size = Size(),

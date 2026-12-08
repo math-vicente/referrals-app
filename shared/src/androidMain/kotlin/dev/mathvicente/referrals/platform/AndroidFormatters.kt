@@ -19,7 +19,7 @@ import kotlinx.datetime.toJavaLocalTime
  * Os centavos viram `BigDecimal` com escala 2, sem ponto flutuante (RN-14).
  * O locale é lido a cada chamada; o teste injeta o locale.
  */
-class AndroidMoneyFormatter(
+internal class AndroidMoneyFormatter(
     private val localeProvider: () -> Locale = { Locale.getDefault() },
 ) : MoneyFormatter {
 
@@ -34,7 +34,7 @@ class AndroidMoneyFormatter(
 }
 
 /** Datas e horas locais pelo locale do aparelho, com `DateTimeFormatter`. Não converte fuso. */
-class AndroidDateFormatter(
+internal class AndroidDateFormatter(
     private val localeProvider: () -> Locale = { Locale.getDefault() },
 ) : DateFormatter {
 

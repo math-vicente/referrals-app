@@ -9,6 +9,6 @@ import androidx.compose.ui.Modifier
  * ("Nome não informado") pelo `ReferralDetailContent`.
  */
 @Composable
-fun ReferralDetailTopBar(name: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ReferralDetailTopBar(name: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     TopBar(title = name, onBack = onBack, modifier = modifier)
 }

@@ -27,7 +27,7 @@ import dev.mathvicente.referrals.domain.PeriodFilter
 import dev.mathvicente.referrals.domain.ReferralStatus
 import dev.mathvicente.referrals.domain.SharePlacement
 import dev.mathvicente.referrals.domain.StatusFilter
-import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
+import dev.mathvicente.referrals.presentation.referrals.ReferralsUiState
 import dev.mathvicente.referrals.ui.components.DayHeaderSkeleton
 import dev.mathvicente.referrals.ui.components.ItemSkeleton
 import dev.mathvicente.referrals.ui.components.SummarySkeleton
@@ -51,7 +51,7 @@ class ReferralsStatesTest {
      */
     @Test
     fun givenLoading_whenContentArrives_thenSkeletonIsReplacedBySummaryAndList() = runComposeUiTest {
-        val state = mutableStateOf(stateOf(ReferralsContent.Loading))
+        val state = mutableStateOf(stateOf(ReferralsUiState.Content.Loading))
         setReferralsContent(state)
 
         onAllNodes(hasContentDescription("Carregando indicações")).assertCountEquals(1)
@@ -79,7 +79,7 @@ class ReferralsStatesTest {
     @Test
     fun givenLoadingSkeletonAndLoadedList_whenContentArrives_thenBlocksKeepSizeAndPosition() = runComposeUiTest {
         val showPieces = mutableStateOf(false)
-        val state = mutableStateOf(stateOf(ReferralsContent.Loading))
+        val state = mutableStateOf(stateOf(ReferralsUiState.Content.Loading))
         setReferralsContent(state) { content ->
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
@@ -142,7 +142,7 @@ class ReferralsStatesTest {
     /** CA-26 (RF-15): no Erro, "Tentar novamente" chama a nova leitura; quando o conteúdo chega, a lista aparece. */
     @Test
     fun givenError_whenTappingRetryAndContentArrives_thenRetryCalledAndListShown() = runComposeUiTest {
-        val state = mutableStateOf(stateOf(ReferralsContent.Error))
+        val state = mutableStateOf(stateOf(ReferralsUiState.Content.Error))
         val recorder = setReferralsContent(state)
 
         onNodeWithText("Tentar novamente").performClick()
@@ -158,14 +158,14 @@ class ReferralsStatesTest {
     /** CA-27 (RF-15): se a nova tentativa também falha, o Erro volta, com "Tentar novamente" disponível. */
     @Test
     fun givenError_whenRetryFailsAgain_thenErrorStaysWithRetryEnabled() = runComposeUiTest {
-        val state = mutableStateOf(stateOf(ReferralsContent.Error))
+        val state = mutableStateOf(stateOf(ReferralsUiState.Content.Error))
         val recorder = setReferralsContent(state)
 
         onNodeWithText("Tentar novamente").performClick()
         assertEquals(1, recorder.retries)
-        state.value = stateOf(ReferralsContent.Loading)
+        state.value = stateOf(ReferralsUiState.Content.Loading)
         waitForIdle()
-        state.value = stateOf(ReferralsContent.Error)
+        state.value = stateOf(ReferralsUiState.Content.Error)
         waitForIdle()
 
         onNodeWithText("Tentar novamente").assertIsDisplayed().assertIsEnabled()
@@ -174,7 +174,7 @@ class ReferralsStatesTest {
     /** CA-28 (RN-21): o Erro mostra o título e o texto do Erro, e nunca a mensagem do Sem indicações. */
     @Test
     fun givenError_whenRendered_thenShowsErrorNotEmptyState() = runComposeUiTest {
-        setReferralsContent(stateOf(ReferralsContent.Error))
+        setReferralsContent(stateOf(ReferralsUiState.Content.Error))
 
         onNode(hasText("Não foi possível carregar suas indicações") and isHeading).assertIsDisplayed()
         onNodeWithText("Tente novamente em instantes.").assertIsDisplayed()
@@ -185,7 +185,7 @@ class ReferralsStatesTest {
     /** CA-29 (RN-22): no Erro, o botão secundário "Compartilhar meu link" compartilha a partir do Erro. */
     @Test
     fun givenError_whenTappingShareLink_thenSharesFromErrorState() = runComposeUiTest {
-        val recorder = setReferralsContent(stateOf(ReferralsContent.Error))
+        val recorder = setReferralsContent(stateOf(ReferralsUiState.Content.Error))
 
         onNodeWithText("Compartilhar meu link").assertIsDisplayed().performClick()
 
@@ -195,7 +195,7 @@ class ReferralsStatesTest {
     /** CA-30 (RF-16): Sem indicações mostra o convite e o botão de compartilhar, sem filtros, resumo ou missão. */
     @Test
     fun givenEmpty_whenRendered_thenShowsInviteWithoutFiltersOrSummary() = runComposeUiTest {
-        setReferralsContent(stateOf(ReferralsContent.Empty).copy(isDailyMissionVisible = false))
+        setReferralsContent(stateOf(ReferralsUiState.Content.Empty).copy(isDailyMissionVisible = false))
 
         onNode(hasText("Sua primeira indicação começa aqui") and isHeading).assertIsDisplayed()
         onNodeWithText(
@@ -213,7 +213,7 @@ class ReferralsStatesTest {
     /** CA-31 (RN-20): em Sem indicações, "Compartilhar meu link" compartilha a partir do Sem indicações. */
     @Test
     fun givenEmpty_whenTappingShareLink_thenSharesFromEmptyState() = runComposeUiTest {
-        val recorder = setReferralsContent(stateOf(ReferralsContent.Empty))
+        val recorder = setReferralsContent(stateOf(ReferralsUiState.Content.Empty))
 
         onNodeWithText("Compartilhar meu link").performClick()
 

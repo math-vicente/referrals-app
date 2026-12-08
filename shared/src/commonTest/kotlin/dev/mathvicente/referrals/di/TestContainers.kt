@@ -1,6 +1,7 @@
 package dev.mathvicente.referrals.di
 
 import dev.mathvicente.referrals.data.AnalyticsPlatform
+import dev.mathvicente.referrals.data.InlineDispatcher
 import dev.mathvicente.referrals.data.ReferralsDataSource
 import dev.mathvicente.referrals.debug.DebugScenario
 import dev.mathvicente.referrals.domain.FixedClock
@@ -19,7 +20,7 @@ import kotlinx.datetime.TimeZone
  */
 
 /** O container do release, com a [source] falsa e o relógio fixo em 12/03/2026, em São Paulo. */
-fun testAppContainer(
+internal fun testAppContainer(
     source: ReferralsDataSource,
     clock: Clock = FixedClock(Instant.parse(TODAY_NOON)),
     timeZone: TimeZone = SaoPaulo,
@@ -31,8 +32,9 @@ fun testAppContainer(
     dataSource = source,
     clock = clock,
     timeZone = timeZone,
+    parseDispatcher = InlineDispatcher,
 )
 
 /** O container de uma entrada no [scenario], como o das fábricas dos hosts, com a fonte do cenário sobre a [base] falsa. */
-fun scenarioTestContainer(scenario: DebugScenario, base: ReferralsDataSource): AppContainer =
+internal fun scenarioTestContainer(scenario: DebugScenario, base: ReferralsDataSource): AppContainer =
     testAppContainer(source = scenario.dataSource(base), clock = scenario.clock, timeZone = scenario.timeZone)

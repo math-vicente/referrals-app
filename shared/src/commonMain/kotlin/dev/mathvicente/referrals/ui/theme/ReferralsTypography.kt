@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.sp
 
 /** Os tokens de tipografia da UI-001. Os tamanhos são em `sp`: seguem a fonte do sistema (RF-28). */
 @Immutable
-data class ReferralsTypography(
+internal data class ReferralsTypography(
     val title: TextStyle = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
     val amount: TextStyle = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
     val body: TextStyle = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),

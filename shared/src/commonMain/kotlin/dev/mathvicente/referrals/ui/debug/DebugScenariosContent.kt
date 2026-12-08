@@ -45,7 +45,7 @@ import referrals.shared.generated.resources.ic_chevron_right
  * Rola na vertical: com a fonte em 200%, os textos quebram linha e nada é cortado (RF-28).
  */
 @Composable
-fun DebugScenariosContent(onSelect: (DebugScenario) -> Unit, modifier: Modifier = Modifier) {
+internal fun DebugScenariosContent(onSelect: (DebugScenario) -> Unit, modifier: Modifier = Modifier) {
     val colors = ReferralsTheme.colors
     val dimens = ReferralsTheme.dimens
     Column(modifier = modifier.fillMaxSize().background(colors.background)) {

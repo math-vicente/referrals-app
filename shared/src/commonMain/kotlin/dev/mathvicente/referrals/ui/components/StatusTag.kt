@@ -17,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
  * (RF-27, CA-41).
  */
 @Composable
-fun StatusTag(status: ReferralStatus, modifier: Modifier = Modifier) {
+internal fun StatusTag(status: ReferralStatus, modifier: Modifier = Modifier) {
     val colors = status.tagColors()
     val dimens = ReferralsTheme.dimens
     Text(

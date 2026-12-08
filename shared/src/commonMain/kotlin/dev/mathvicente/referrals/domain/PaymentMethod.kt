@@ -1,7 +1,7 @@
 package dev.mathvicente.referrals.domain
 
 /** Forma de pagamento. Um valor fora do contrato vira [UNKNOWN] (data-source.md). */
-enum class PaymentMethod {
+internal enum class PaymentMethod {
     BOLETO,
     CARD,
     UNKNOWN,

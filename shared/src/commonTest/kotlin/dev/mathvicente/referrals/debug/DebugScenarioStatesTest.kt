@@ -1,11 +1,12 @@
 package dev.mathvicente.referrals.debug
 
 import dev.mathvicente.referrals.data.FakeReferralsDataSource
+import dev.mathvicente.referrals.data.InlineDispatcher
 import dev.mathvicente.referrals.data.ReferralsRepositoryImpl
 import dev.mathvicente.referrals.data.itemJson
 import dev.mathvicente.referrals.data.listJson
 import dev.mathvicente.referrals.domain.ReferralCalendar
-import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
+import dev.mathvicente.referrals.presentation.referrals.ReferralsUiState
 import dev.mathvicente.referrals.presentation.referrals.ReferralsViewModel
 import dev.mathvicente.referrals.presentation.referralsViewModel
 import dev.mathvicente.referrals.presentation.viewModelTest
@@ -34,7 +35,7 @@ class DebugScenarioStatesTest {
         val viewModel = openScenario(DebugScenario.DEFAULT)
         advanceUntilIdle()
 
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
         assertFalse(viewModel.state.value.isDailyMissionVisible)
     }
 
@@ -44,7 +45,7 @@ class DebugScenarioStatesTest {
         val viewModel = openScenario(DebugScenario.NO_REFERRAL_TODAY)
         advanceUntilIdle()
 
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
         assertTrue(viewModel.state.value.isDailyMissionVisible)
     }
 
@@ -54,7 +55,7 @@ class DebugScenarioStatesTest {
         val viewModel = openScenario(DebugScenario.FIRST_TIME)
         advanceUntilIdle()
 
-        assertEquals(ReferralsContent.Empty, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Empty, viewModel.state.value.content)
         assertFalse(viewModel.state.value.isDailyMissionVisible)
     }
 
@@ -63,12 +64,12 @@ class DebugScenarioStatesTest {
     fun givenErrorThenSuccessScenario_whenOpeningAndRetrying_thenErrorThenLoaded() = viewModelTest {
         val viewModel = openScenario(DebugScenario.ERROR_THEN_SUCCESS)
         advanceUntilIdle()
-        assertEquals(ReferralsContent.Error, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Error, viewModel.state.value.content)
 
         viewModel.retry()
         advanceUntilIdle()
 
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
     }
 
     /** CA-25 (RF-14, verification 5.1): o Carregamento lento fica em Carregando por 2 s e depois mostra o conteúdo. */
@@ -78,18 +79,18 @@ class DebugScenarioStatesTest {
 
         advanceTimeBy(1_999.milliseconds)
         runCurrent()
-        assertEquals(ReferralsContent.Loading, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Loading, viewModel.state.value.content)
 
         advanceTimeBy(1.milliseconds)
         runCurrent()
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
     }
 
     /** Abre a lista no [scenario]: o ViewModel começa a ler na criação, no Main de teste. */
     private fun openScenario(scenario: DebugScenario): ReferralsViewModel {
         val source = scenario.dataSource(base = FakeReferralsDataSource(listJson(itemJson())))
         return referralsViewModel(
-            repository = ReferralsRepositoryImpl(source),
+            repository = ReferralsRepositoryImpl(source, InlineDispatcher),
             calendar = ReferralCalendar(scenario.clock, scenario.timeZone),
         )
     }

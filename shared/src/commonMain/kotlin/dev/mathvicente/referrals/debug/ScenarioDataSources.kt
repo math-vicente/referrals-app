@@ -11,12 +11,12 @@ import kotlinx.coroutines.delay
  */
 
 /** A lista vazia (`[]`), sem ler o arquivo: leva a Sem indicações (RN-21). */
-class EmptyReferralsDataSource : ReferralsDataSource {
+internal class EmptyReferralsDataSource : ReferralsDataSource {
     override suspend fun read(): String = "[]"
 }
 
 /** Falha só na 1ª leitura desta instância; as outras leem o [delegate]. Leva a Erro e, na nova tentativa, ao conteúdo. */
-class FailOnceReferralsDataSource(private val delegate: ReferralsDataSource) : ReferralsDataSource {
+internal class FailOnceReferralsDataSource(private val delegate: ReferralsDataSource) : ReferralsDataSource {
     private var hasFailed = false
 
     override suspend fun read(): String {
@@ -29,7 +29,7 @@ class FailOnceReferralsDataSource(private val delegate: ReferralsDataSource) : R
 }
 
 /** Toda leitura espera [latency], com `delay` de coroutine, e depois lê o [delegate]. Mantém o Carregando na tela. */
-class DelayedReferralsDataSource(
+internal class DelayedReferralsDataSource(
     private val delegate: ReferralsDataSource,
     private val latency: Duration = 2.seconds,
 ) : ReferralsDataSource {

@@ -1,7 +1,7 @@
 package dev.mathvicente.referrals.domain
 
 /** O resultado de uma leitura: as indicações válidas pelo contrato e quantos itens foram descartados. */
-data class ReferralsLoad(
+internal data class ReferralsLoad(
     val referrals: List<Referral>,
     val discardedCount: Int,
 ) {

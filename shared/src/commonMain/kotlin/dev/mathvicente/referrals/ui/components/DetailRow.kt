@@ -22,7 +22,7 @@ import referrals.shared.generated.resources.a11y_detail_row
  * Para o leitor de tela, a linha é um só foco: "{rótulo}, {valor}".
  */
 @Composable
-fun DetailRow(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun DetailRow(label: String, value: String, modifier: Modifier = Modifier) {
     val spoken = stringResource(Res.string.a11y_detail_row, label, value)
     val colors = ReferralsTheme.colors
     val dimens = ReferralsTheme.dimens

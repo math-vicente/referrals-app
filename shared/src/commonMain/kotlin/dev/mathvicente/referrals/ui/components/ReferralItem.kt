@@ -48,7 +48,7 @@ import referrals.shared.generated.resources.name_missing
  * para baixo do nome quando não cabem (RF-28).
  */
 @Composable
-fun ReferralItem(item: ReferralItemUi, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ReferralItem(item: ReferralItemUi, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val name = item.name ?: stringResource(Res.string.name_missing)
     val status = stringResource(item.status.label)
     val amount = moneySpokenText(item.amountText, hidden)

@@ -14,7 +14,7 @@ private val LocalReferralsTypography = staticCompositionLocalOf { ReferralsTypog
 
 /** O tema das duas telas: só claro (UI-001, Fora de escopo). Os componentes do Material leem os mesmos tokens. */
 @Composable
-fun ReferralsTheme(content: @Composable () -> Unit) {
+internal fun ReferralsTheme(content: @Composable () -> Unit) {
     val colors = ReferralsColors()
     val type = ReferralsTypography()
     CompositionLocalProvider(
@@ -53,7 +53,7 @@ fun ReferralsTheme(content: @Composable () -> Unit) {
 }
 
 /** O acesso aos tokens da UI-001 dentro de [ReferralsTheme]. */
-object ReferralsTheme {
+internal object ReferralsTheme {
     val colors: ReferralsColors
         @Composable @ReadOnlyComposable get() = LocalReferralsColors.current
     val dimens: ReferralsDimens

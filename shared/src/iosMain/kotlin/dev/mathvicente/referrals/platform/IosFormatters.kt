@@ -28,7 +28,7 @@ import platform.Foundation.timeZoneForSecondsFromGMT
  * Os centavos viram `NSDecimalNumber` com expoente −2, sem ponto flutuante (RN-14).
  * O locale é lido a cada chamada; o teste injeta o locale.
  */
-class IosMoneyFormatter(
+internal class IosMoneyFormatter(
     private val localeProvider: () -> NSLocale = { NSLocale.currentLocale },
 ) : MoneyFormatter {
 
@@ -50,7 +50,7 @@ class IosMoneyFormatter(
  * A data local vira um `NSDate` por um calendário gregoriano em UTC, e o formatador também usa UTC:
  * o fuso do aparelho nunca entra, porque a entrada já é local (ADR-0003).
  */
-class IosDateFormatter(
+internal class IosDateFormatter(
     private val localeProvider: () -> NSLocale = { NSLocale.currentLocale },
 ) : DateFormatter {
 

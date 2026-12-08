@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import referrals.shared.generated.resources.Res
 
 /** Lê o `statements.json` dos recursos do Compose, fora da thread principal (data-source.md). */
-class ResourceReferralsDataSource(
+internal class ResourceReferralsDataSource(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ReferralsDataSource {
 

@@ -7,7 +7,7 @@ import kotlinx.coroutines.delay
  * Repositório falso, escrito à mão (ADR-0004). Devolve [load] ou lança [failure], depois de [latency].
  * [getReferralFailure] faz a busca do detalhe lançar, como uma releitura que falha.
  */
-class FakeReferralsRepository(
+internal class FakeReferralsRepository(
     var load: ReferralsLoad = ReferralsLoad(emptyList(), discardedCount = 0),
     var failure: Throwable? = null,
     var latency: Duration = Duration.ZERO,

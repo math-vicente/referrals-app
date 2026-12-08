@@ -28,7 +28,7 @@ import referrals.shared.generated.resources.ic_back
  * fornece um destino, por [onBack]; sem destino, a tela é a raiz.
  */
 @Composable
-fun ReferralsTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun ReferralsTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     TopBar(title = title, onBack = onBack, modifier = modifier)
 }
 

@@ -10,7 +10,7 @@ import dev.mathvicente.referrals.ui.theme.ReferralsTheme
  * No debug, a raiz é o `DebugApp`, e o host escolhe entre os dois (system-design, Cenários de debug).
  */
 @Composable
-fun App(container: AppContainer) {
+public fun App(container: AppContainer) {
     ReferralsTheme {
         ContainerNavHost(container = container, onBack = null)
     }

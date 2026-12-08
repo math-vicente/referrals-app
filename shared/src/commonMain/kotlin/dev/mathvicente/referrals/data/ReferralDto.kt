@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * [amount] fica como [JsonPrimitive] para que os centavos saiam do texto original, sem ponto flutuante (RN-14).
  */
 @Serializable
-data class ReferralDto(
+internal data class ReferralDto(
     val id: String? = null,
     val name: String? = null,
     val product: String? = null,

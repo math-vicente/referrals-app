@@ -24,7 +24,6 @@ import dev.mathvicente.referrals.domain.ReferralFilters
 import dev.mathvicente.referrals.domain.SharePlacement
 import dev.mathvicente.referrals.domain.StatusFilter
 import dev.mathvicente.referrals.presentation.referrals.DayGroupUi
-import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
 import dev.mathvicente.referrals.presentation.referrals.ReferralsUiState
 import dev.mathvicente.referrals.presentation.referrals.SummaryUi
 import dev.mathvicente.referrals.ui.components.DailyMissionCard
@@ -67,7 +66,7 @@ import referrals.shared.generated.resources.share_my_link
  * [onDismissSheet] (RF-09). [listState] é a rolagem da lista, guardada pela [ReferralsScreen] (RF-35).
  */
 @Composable
-fun ReferralsContent(
+internal fun ReferralsContent(
     state: ReferralsUiState,
     openSheet: FilterSheetKind?,
     onOpenSheet: (FilterSheetKind) -> Unit,
@@ -100,11 +99,11 @@ fun ReferralsContent(
         ReferralsTopBar(title = stringResource(Res.string.referrals_title), onBack = onBack)
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (val content = state.content) {
-                ReferralsContent.Loading -> Column(modifier = Modifier.fillMaxSize()) {
+                ReferralsUiState.Content.Loading -> Column(modifier = Modifier.fillMaxSize()) {
                     filterBar(false)
                     LoadingSkeleton()
                 }
-                ReferralsContent.Error -> CenteredMessage {
+                ReferralsUiState.Content.Error -> CenteredMessage {
                     StateMessage(
                         art = StateArt.Icon(Res.drawable.ic_error),
                         title = stringResource(Res.string.error_title),
@@ -115,7 +114,7 @@ fun ReferralsContent(
                         },
                     )
                 }
-                ReferralsContent.Empty -> CenteredMessage {
+                ReferralsUiState.Content.Empty -> CenteredMessage {
                     StateMessage(
                         art = StateArt.Illustration(Res.drawable.illustration_empty),
                         title = stringResource(Res.string.empty_title),
@@ -125,7 +124,7 @@ fun ReferralsContent(
                         },
                     )
                 }
-                ReferralsContent.NoResults -> Column(modifier = Modifier.fillMaxSize()) {
+                ReferralsUiState.Content.NoResults -> Column(modifier = Modifier.fillMaxSize()) {
                     filterBar(true)
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         if (state.isDailyMissionVisible) {
@@ -141,7 +140,7 @@ fun ReferralsContent(
                         )
                     }
                 }
-                is ReferralsContent.Loaded -> Column(modifier = Modifier.fillMaxSize()) {
+                is ReferralsUiState.Content.Loaded -> Column(modifier = Modifier.fillMaxSize()) {
                     filterBar(true)
                     LoadedList(
                         summary = content.summary,
@@ -157,7 +156,7 @@ fun ReferralsContent(
         }
     }
 
-    val filtersAvailable = state.content is ReferralsContent.Loaded || state.content == ReferralsContent.NoResults
+    val filtersAvailable = state.content is ReferralsUiState.Content.Loaded || state.content == ReferralsUiState.Content.NoResults
     if (openSheet != null && filtersAvailable) {
         FilterSheet(
             kind = openSheet,

@@ -5,6 +5,8 @@ import dev.mathvicente.referrals.domain.ReferralsLoad
 import dev.mathvicente.referrals.domain.ReferralsRepository
 import dev.mathvicente.referrals.domain.ReferralsUnavailableException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 
@@ -12,9 +14,12 @@ import kotlinx.serialization.json.JsonArray
  * Lê a fonte, decodifica, mapeia e guarda a última lista em memória (data-source.md).
  * Uma falha de leitura, ou um JSON que não é uma lista, vira [ReferralsUnavailableException].
  * Um item ruim nunca lança: o [mapper] descarta e conta (RN-21).
+ * A decodificação e o mapeamento rodam no [parseDispatcher], que vem do `AppContainer`: fora da thread principal
+ * no app, e na mesma thread nos testes.
  */
-class ReferralsRepositoryImpl(
+internal class ReferralsRepositoryImpl(
     private val dataSource: ReferralsDataSource,
+    private val parseDispatcher: CoroutineDispatcher,
     private val mapper: ReferralMapper = ReferralMapper(),
     private val json: Json = ReferralsJson,
 ) : ReferralsRepository {
@@ -29,7 +34,7 @@ class ReferralsRepositoryImpl(
         } catch (e: Exception) {
             throw ReferralsUnavailableException(e)
         }
-        val load = mapper.map(decodeItems(text))
+        val load = withContext(parseDispatcher) { mapper.map(decodeItems(text)) }
         lastReferrals = load.referrals
         return load
     }

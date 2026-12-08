@@ -7,7 +7,7 @@ import kotlinx.datetime.LocalTime
  * Formata datas e horas locais pelo locale do aparelho (RF-19, ADR-0003). As implementações são nativas.
  * A entrada já é local, vinda de `ReferralCalendar`: o formatador nunca converte fuso.
  */
-interface DateFormatter {
+internal interface DateFormatter {
 
     /** A data por extenso do cabeçalho do dia: pt-BR "12 de março de 2026", en-US "March 12, 2026" (CA-37). */
     fun formatLongDate(date: LocalDate): String

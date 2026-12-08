@@ -3,6 +3,7 @@ package dev.mathvicente.referrals.presentation.referrals
 import dev.mathvicente.referrals.data.AnalyticsPlatform
 import dev.mathvicente.referrals.data.ConsoleAnalyticsTracker
 import dev.mathvicente.referrals.data.FakeReferralsDataSource
+import dev.mathvicente.referrals.data.InlineDispatcher
 import dev.mathvicente.referrals.data.ReferralsRepositoryImpl
 import dev.mathvicente.referrals.data.itemJson
 import dev.mathvicente.referrals.data.listJson
@@ -95,7 +96,7 @@ class ReferralsAnalyticsTest {
             itemJson("id" to "\"ind_002\"", "status" to "\"CHARGEBACK\""),
             itemJson("id" to "\"ind_003\"", "amount" to null),
         )
-        referralsViewModel(ReferralsRepositoryImpl(FakeReferralsDataSource(json)), analytics = analytics)
+        referralsViewModel(ReferralsRepositoryImpl(FakeReferralsDataSource(json), InlineDispatcher), analytics = analytics)
         advanceUntilIdle()
 
         assertEquals<List<AnalyticsEvent>>(listOf(ReferralsScreenViewed(Content.LOADED, false, 2, 1, 1)), analytics.events)

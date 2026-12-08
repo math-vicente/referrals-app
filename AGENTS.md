@@ -43,6 +43,8 @@ Também existem os pacotes `di` (`AppContainer`, montagem manual) e `debug` (`De
 - Os eventos nunca levam nome, valor em dinheiro, link ou texto livre.
 - A feature nunca testa o cenário de debug com `if`. Os cenários trocam só a fonte e o relógio no `AppContainer`.
 - Nada de bibliotecas novas sem passar pela spec: nem DI, nem mock, nem MVI, nem gráficos.
+- Tudo é `internal` (`explicitApi()`). Só os pontos de entrada dos hosts são `public` (system-design, Camadas).
+- Todo dispatcher explícito é parâmetro de construtor, com o padrão do release (`Dispatchers.IO` na leitura, `Dispatchers.Default` no parse). Os testes passam o seu.
 
 ## Como trabalhar
 1. Faça um passo do `spec/delivery/plan.md` por vez.
@@ -66,7 +68,7 @@ Também existem os pacotes `di` (`AppContainer`, montagem manual) e `debug` (`De
 - Os fakes são escritos à mão, em `commonTest`. Não use biblioteca de mock.
 - Os testes de domínio e de ViewModel usam um relógio fixo e o fuso `America/Sao_Paulo`.
 - Os testes de UI usam `runComposeUiTest` sobre os `Content`, sem ViewModel real.
-- Os números dos dados reais ficam no `verification.md`. Nos testes, prefira fixtures pequenas montadas no próprio teste.
+- Os números dos dados reais ficam no `verification.md`. Só o `StatementsOraclesTest` os repete, para o CA-43. Nos outros testes, prefira fixtures pequenas montadas no próprio teste.
 
 ## Fora de escopo
 Não implemente:

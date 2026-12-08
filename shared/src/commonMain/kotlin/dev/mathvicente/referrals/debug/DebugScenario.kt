@@ -15,7 +15,7 @@ import kotlinx.datetime.toInstant
  * O fuso de todos é `America/Sao_Paulo`, e "hoje" é o dia [today] ao meio-dia. Cada entrada declara a própria
  * fonte, sem `when`: a feature nunca conhece o cenário, que só troca a fonte e o relógio no `AppContainer`.
  */
-enum class DebugScenario(
+public enum class DebugScenario(
     today: LocalDate,
     private val source: (base: ReferralsDataSource) -> ReferralsDataSource,
 ) {
@@ -36,13 +36,13 @@ enum class DebugScenario(
     ;
 
     /** O fuso de todos os cenários. */
-    val timeZone: TimeZone = TimeZone.of("America/Sao_Paulo")
+    internal val timeZone: TimeZone = TimeZone.of("America/Sao_Paulo")
 
     /** O relógio fixo do cenário: o dia da tabela, às 12:00 em [timeZone]. */
-    val clock: Clock = FixedScenarioClock(LocalDateTime(today, LocalTime(12, 0)).toInstant(timeZone))
+    internal val clock: Clock = FixedScenarioClock(LocalDateTime(today, LocalTime(12, 0)).toInstant(timeZone))
 
     /** A fonte do cenário sobre [base], que é o arquivo real fora dos testes. Cada chamada cria uma fonte nova. */
-    fun dataSource(base: ReferralsDataSource = ResourceReferralsDataSource()): ReferralsDataSource = source(base)
+    internal fun dataSource(base: ReferralsDataSource = ResourceReferralsDataSource()): ReferralsDataSource = source(base)
 }
 
 /** O relógio fixo de um cenário: sempre o mesmo [instant] (ADR-0003). */

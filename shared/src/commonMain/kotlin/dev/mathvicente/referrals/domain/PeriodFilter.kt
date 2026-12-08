@@ -6,7 +6,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 /** Opções do filtro de período (RN-05). O padrão é [ALL_TIME] (RN-08). */
-enum class PeriodFilter {
+internal enum class PeriodFilter {
     ALL_TIME,
     CURRENT_MONTH,
     PREVIOUS_MONTH,

@@ -10,7 +10,7 @@ import platform.UIKit.popoverPresentationController
  * Abre a folha de compartilhamento do iOS, com `UIActivityViewController` (system-design, Plataforma).
  * [presenter] devolve o controlador que apresenta a folha; o padrão é o controlador visível no topo.
  */
-class IosShareLauncher(
+internal class IosShareLauncher(
     private val presenter: () -> UIViewController? = ::topViewController,
 ) : ShareLauncher {
 

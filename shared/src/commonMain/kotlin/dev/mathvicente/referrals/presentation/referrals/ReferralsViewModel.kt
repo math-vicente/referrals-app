@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  * cada mudança de filtro calcula o recorte uma única vez, e esse recorte alimenta o resumo e os grupos (RN-11).
  * A troca de filtro nunca relê a fonte. As regras ficam nos use cases do domínio; aqui só há estado e formatação.
  */
-class ReferralsViewModel(
+internal class ReferralsViewModel(
     private val getReferrals: GetReferralsUseCase,
     private val filterReferrals: FilterReferralsUseCase,
     private val groupReferralsByDay: GroupReferralsByDayUseCase,
@@ -62,7 +62,7 @@ class ReferralsViewModel(
 
     /** "Tentar novamente": só no Erro. Volta para Carregando e relê a fonte (RF-15). */
     fun retry() {
-        if (_state.value.content == ReferralsContent.Error) load()
+        if (_state.value.content == ReferralsUiState.Content.Error) load()
     }
 
     fun selectStatus(status: StatusFilter) {
@@ -92,7 +92,7 @@ class ReferralsViewModel(
     }
 
     private fun load() {
-        _state.update { it.copy(content = ReferralsContent.Loading, isDailyMissionVisible = false) }
+        _state.update { it.copy(content = ReferralsUiState.Content.Loading, isDailyMissionVisible = false) }
         viewModelScope.launch {
             val load = try {
                 getReferrals()
@@ -105,16 +105,16 @@ class ReferralsViewModel(
 
     private fun showError() {
         referrals = emptyList()
-        _state.update { it.copy(content = ReferralsContent.Error, isDailyMissionVisible = false) }
+        _state.update { it.copy(content = ReferralsUiState.Content.Error, isDailyMissionVisible = false) }
         analytics.track(ReferralsScreenViewed(ReferralsScreenViewed.Content.ERROR, false, 0, 0, 0))
     }
 
     private fun showLoad(load: ReferralsLoad) {
         referrals = load.referrals
         val filters = _state.value.filters
-        val content = if (referrals.isEmpty()) ReferralsContent.Empty else contentFor(filters)
+        val content = if (referrals.isEmpty()) ReferralsUiState.Content.Empty else contentFor(filters)
         // A missão não aparece em Sem indicações (RN-17); nos outros estados, olha a lista inteira.
-        val isDailyMissionVisible = content != ReferralsContent.Empty && !hasReferralToday(referrals)
+        val isDailyMissionVisible = content != ReferralsUiState.Content.Empty && !hasReferralToday(referrals)
         _state.update { it.copy(content = content, isDailyMissionVisible = isDailyMissionVisible) }
         analytics.track(
             ReferralsScreenViewed(
@@ -133,7 +133,7 @@ class ReferralsViewModel(
      */
     private fun applyFilters(newFilters: ReferralFilters, event: (resultCount: Int) -> AnalyticsEvent) {
         val current = _state.value
-        val hasFilters = current.content is ReferralsContent.Loaded || current.content == ReferralsContent.NoResults
+        val hasFilters = current.content is ReferralsUiState.Content.Loaded || current.content == ReferralsUiState.Content.NoResults
         if (!hasFilters || newFilters == current.filters) return
 
         val slice = filterReferrals(referrals, newFilters)
@@ -141,15 +141,15 @@ class ReferralsViewModel(
         analytics.track(event(slice.size))
     }
 
-    private fun contentFor(filters: ReferralFilters): ReferralsContent =
+    private fun contentFor(filters: ReferralFilters): ReferralsUiState.Content =
         contentFor(filterReferrals(referrals, filters), filters.status)
 
     /** Um só recorte para o resumo e para os grupos (RN-11). Recorte vazio é Sem resultado (RN-21). */
-    private fun contentFor(slice: List<Referral>, statusFilter: StatusFilter): ReferralsContent =
+    private fun contentFor(slice: List<Referral>, statusFilter: StatusFilter): ReferralsUiState.Content =
         if (slice.isEmpty()) {
-            ReferralsContent.NoResults
+            ReferralsUiState.Content.NoResults
         } else {
-            ReferralsContent.Loaded(
+            ReferralsUiState.Content.Loaded(
                 summary = calculateSummary(slice, statusFilter).toUi(),
                 groups = groupReferralsByDay(slice).map { it.toUi() },
             )
@@ -174,11 +174,11 @@ class ReferralsViewModel(
         amountText = moneyFormatter.format(amount),
     )
 
-    private fun ReferralsContent.eventContent(): ReferralsScreenViewed.Content = when (this) {
-        is ReferralsContent.Loaded -> ReferralsScreenViewed.Content.LOADED
-        ReferralsContent.NoResults -> ReferralsScreenViewed.Content.NO_RESULTS
-        ReferralsContent.Empty -> ReferralsScreenViewed.Content.EMPTY
-        ReferralsContent.Error -> ReferralsScreenViewed.Content.ERROR
-        ReferralsContent.Loading -> error("Carregando não é a saída de uma leitura")
+    private fun ReferralsUiState.Content.eventContent(): ReferralsScreenViewed.Content = when (this) {
+        is ReferralsUiState.Content.Loaded -> ReferralsScreenViewed.Content.LOADED
+        ReferralsUiState.Content.NoResults -> ReferralsScreenViewed.Content.NO_RESULTS
+        ReferralsUiState.Content.Empty -> ReferralsScreenViewed.Content.EMPTY
+        ReferralsUiState.Content.Error -> ReferralsScreenViewed.Content.ERROR
+        ReferralsUiState.Content.Loading -> error("Carregando não é a saída de uma leitura")
     }
 }

@@ -19,7 +19,6 @@ import dev.mathvicente.referrals.domain.SharePlacement
 import dev.mathvicente.referrals.domain.StatusFilter
 import dev.mathvicente.referrals.presentation.referrals.DayGroupUi
 import dev.mathvicente.referrals.presentation.referrals.ReferralItemUi
-import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
 import dev.mathvicente.referrals.presentation.referrals.ReferralsUiState
 import dev.mathvicente.referrals.presentation.referrals.SummaryUi
 import dev.mathvicente.referrals.ui.components.FilterSheetKind
@@ -35,7 +34,7 @@ import kotlin.test.assertTrue
  */
 
 /** Um item da lista; o padrão é a Gabrielle V do layout: Válida, boleto, T3 Ton Max, Link de indicação. */
-fun itemUi(
+internal fun itemUi(
     id: String = "1",
     name: String? = "Gabrielle V",
     product: String? = "T3 Ton Max",
@@ -46,22 +45,22 @@ fun itemUi(
 ): ReferralItemUi = ReferralItemUi(id, name, product, channel, paymentMethod, status, amountText)
 
 /** Um grupo do dia; o padrão é hoje, 12/03/2026. */
-fun groupUi(
+internal fun groupUi(
     date: LocalDate = LocalDate(2026, 3, 12),
     dateText: String = "12 de março de 2026",
     isToday: Boolean = true,
     items: List<ReferralItemUi> = listOf(itemUi()),
 ): DayGroupUi = DayGroupUi(date, dateText, isToday, items)
 
-val SUMMARY: SummaryUi = SummaryUi(ReferralStatus.VALID, count = 15, totalText = "R$ 7.070,00")
+internal val SUMMARY: SummaryUi = SummaryUi(ReferralStatus.VALID, count = 15, totalText = "R$ 7.070,00")
 
 /** O que o leitor de tela lê no resumo padrão (RF-24). */
-const val SUMMARY_SENTENCE = "Indicações válidas, 15. Valor total, R$ 7.070,00"
+internal const val SUMMARY_SENTENCE = "Indicações válidas, 15. Valor total, R$ 7.070,00"
 
 /** O que o leitor de tela lê no item padrão (RF-21). */
-const val ITEM_SENTENCE = "Gabrielle V, Válida, R$ 310,00, T3 Ton Max, Link de indicação, Boleto"
+internal const val ITEM_SENTENCE = "Gabrielle V, Válida, R$ 310,00, T3 Ton Max, Link de indicação, Boleto"
 
-fun loadedState(
+internal fun loadedState(
     groups: List<DayGroupUi> = listOf(groupUi()),
     summary: SummaryUi = SUMMARY,
     filters: ReferralFilters = ReferralFilters.Default,
@@ -71,23 +70,23 @@ fun loadedState(
     filters = filters,
     areValuesHidden = valuesHidden,
     isDailyMissionVisible = dailyMission,
-    content = ReferralsContent.Loaded(summary, groups),
+    content = ReferralsUiState.Content.Loaded(summary, groups),
 )
 
-fun noResultsState(
+internal fun noResultsState(
     status: StatusFilter = StatusFilter.All,
     period: PeriodFilter = PeriodFilter.CURRENT_MONTH,
     dailyMission: Boolean = false,
 ): ReferralsUiState = ReferralsUiState(
     filters = ReferralFilters(status, period),
     isDailyMissionVisible = dailyMission,
-    content = ReferralsContent.NoResults,
+    content = ReferralsUiState.Content.NoResults,
 )
 
-fun stateOf(content: ReferralsContent): ReferralsUiState = ReferralsUiState(content = content)
+internal fun stateOf(content: ReferralsUiState.Content): ReferralsUiState = ReferralsUiState(content = content)
 
 /** Guarda cada chamada do [ReferralsContent], no lugar das funções do ViewModel. */
-class ReferralsCallbacksRecorder {
+internal class ReferralsCallbacksRecorder {
     var retries = 0
     var clears = 0
     var toggles = 0
@@ -101,7 +100,7 @@ class ReferralsCallbacksRecorder {
 
 /** Mostra o [ReferralsContent] com o [state] observável. [wrapper] envolve a tela (fonte, largura). */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.setReferralsContent(
+internal fun ComposeUiTest.setReferralsContent(
     state: MutableState<ReferralsUiState>,
     openSheet: FilterSheetKind? = null,
     recorder: ReferralsCallbacksRecorder = ReferralsCallbacksRecorder(),
@@ -131,7 +130,7 @@ fun ComposeUiTest.setReferralsContent(
 }
 
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.setReferralsContent(
+internal fun ComposeUiTest.setReferralsContent(
     state: ReferralsUiState,
     openSheet: FilterSheetKind? = null,
     recorder: ReferralsCallbacksRecorder = ReferralsCallbacksRecorder(),
@@ -139,13 +138,13 @@ fun ComposeUiTest.setReferralsContent(
 ): ReferralsCallbacksRecorder = setReferralsContent(mutableStateOf(state), openSheet, recorder, wrapper)
 
 /** O nó tem o papel de heading (RF-22). */
-val isHeading: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+internal val isHeading: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
 
 /** A opção de uma folha: um nó selecionável (RF-07, RF-08). */
-val isOption: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
+internal val isOption: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
 
 /** O resultado do layout do texto deste nó, para conferir se ele foi cortado (CA-42). */
-fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
+internal fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
     val results = mutableListOf<TextLayoutResult>()
     val action = checkNotNull(fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action)
     action(results)
@@ -157,7 +156,7 @@ fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
  * linhas nem reticências, e a última linha termina no fim do texto. O `hasVisualOverflow` lido pela semântica
  * não serve aqui: num `Text` simples, ele compara a largura máxima do parágrafo com a largura medida do texto.
  */
-fun assertTextIsWhole(layout: TextLayoutResult, text: String) {
+internal fun assertTextIsWhole(layout: TextLayoutResult, text: String) {
     assertFalse(layout.didOverflowHeight, "$text foi cortado na altura")
     assertFalse(layout.multiParagraph.didExceedMaxLines, "$text passou do limite de linhas")
     for (line in 0 until layout.lineCount) {

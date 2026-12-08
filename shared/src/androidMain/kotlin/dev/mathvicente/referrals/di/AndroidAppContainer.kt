@@ -11,7 +11,7 @@ import dev.mathvicente.referrals.platform.AndroidShareLauncher
  * O [AppContainer] do release no Android, com as implementações nativas, o arquivo real e o relógio do
  * sistema (system-design, Montagem de dependências). Guarda só o `applicationContext`, nunca a `Activity`.
  */
-fun androidAppContainer(context: Context): AppContainer = AppContainer(
+public fun androidAppContainer(context: Context): AppContainer = AppContainer(
     moneyFormatter = AndroidMoneyFormatter(),
     dateFormatter = AndroidDateFormatter(),
     shareLauncher = AndroidShareLauncher(context.applicationContext),
@@ -19,7 +19,7 @@ fun androidAppContainer(context: Context): AppContainer = AppContainer(
 )
 
 /** O [AppContainer] de uma entrada no [scenario] de debug: a fonte, o relógio e o fuso vêm do cenário. */
-fun androidAppContainer(context: Context, scenario: DebugScenario): AppContainer = AppContainer(
+public fun androidAppContainer(context: Context, scenario: DebugScenario): AppContainer = AppContainer(
     moneyFormatter = AndroidMoneyFormatter(),
     dateFormatter = AndroidDateFormatter(),
     shareLauncher = AndroidShareLauncher(context.applicationContext),

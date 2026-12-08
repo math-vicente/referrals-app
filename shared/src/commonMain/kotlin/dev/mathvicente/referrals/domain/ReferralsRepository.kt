@@ -1,7 +1,7 @@
 package dev.mathvicente.referrals.domain
 
 /** A fonte das indicações para o domínio (data-source.md). */
-interface ReferralsRepository {
+internal interface ReferralsRepository {
 
     /** Lê as indicações. Lança [ReferralsUnavailableException] se a fonte ou o JSON falhar. */
     suspend fun getReferrals(): ReferralsLoad

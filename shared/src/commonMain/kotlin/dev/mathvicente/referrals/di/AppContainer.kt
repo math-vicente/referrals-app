@@ -22,15 +22,18 @@ import dev.mathvicente.referrals.presentation.referrals.ReferralsViewModel
 import dev.mathvicente.referrals.presentation.share.ShareLauncher
 import dev.mathvicente.referrals.ui.share.ResourceShareMessages
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
 
 /**
  * Monta as dependências à mão (system-design, Montagem de dependências). É o único lugar que conhece o
  * relógio e o fuso do sistema. Os padrões de [dataSource], [clock] e [timeZone] são os do release: o arquivo
  * real, o relógio real e o fuso do aparelho. Os cenários de debug trocam só esses três parâmetros.
+ * [parseDispatcher] tira a decodificação do JSON da thread principal; os testes passam um dispatcher na mesma thread.
  * As capacidades nativas chegam do host, pelas fábricas de `androidMain` e `iosMain`.
  */
-class AppContainer(
+public class AppContainer internal constructor(
     private val moneyFormatter: MoneyFormatter,
     private val dateFormatter: DateFormatter,
     private val shareLauncher: ShareLauncher,
@@ -38,17 +41,18 @@ class AppContainer(
     dataSource: ReferralsDataSource = ResourceReferralsDataSource(),
     clock: Clock = Clock.System,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    parseDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     /** O link fixo e fictício do parceiro (RN-20). */
     private val partnerLink = PartnerLink("https://example.com/indique/parceiro-demo")
 
     private val calendar = ReferralCalendar(clock, timeZone)
-    private val repository: ReferralsRepository = ReferralsRepositoryImpl(dataSource)
+    private val repository: ReferralsRepository = ReferralsRepositoryImpl(dataSource, parseDispatcher)
     private val analytics: AnalyticsTracker = ConsoleAnalyticsTracker(analyticsPlatform)
     private val shareMessages = ResourceShareMessages()
 
     /** Um ViewModel novo por entrada na tela: sair e voltar abre com os valores visíveis (RN-16). */
-    fun referralsViewModel(): ReferralsViewModel = ReferralsViewModel(
+    internal fun referralsViewModel(): ReferralsViewModel = ReferralsViewModel(
         getReferrals = GetReferralsUseCase(repository),
         filterReferrals = FilterReferralsUseCase(calendar),
         groupReferralsByDay = GroupReferralsByDayUseCase(calendar),
@@ -66,7 +70,7 @@ class AppContainer(
      * Um ViewModel novo por abertura do detalhe da indicação [id], com o olho da lista em [valuesHidden] (RF-34).
      * Usa o MESMO [repository] da lista: o detalhe acha a indicação na lista já carregada.
      */
-    fun referralDetailViewModel(id: String, valuesHidden: Boolean): ReferralDetailViewModel = ReferralDetailViewModel(
+    internal fun referralDetailViewModel(id: String, valuesHidden: Boolean): ReferralDetailViewModel = ReferralDetailViewModel(
         id = id,
         valuesHidden = valuesHidden,
         getReferralById = GetReferralByIdUseCase(repository),

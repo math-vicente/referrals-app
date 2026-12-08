@@ -1,7 +1,7 @@
 package dev.mathvicente.referrals.domain
 
 /** Os dois filtros da tela. Mudar um não muda o outro (RN-07). */
-data class ReferralFilters(
+internal data class ReferralFilters(
     val status: StatusFilter,
     val period: PeriodFilter,
 ) {

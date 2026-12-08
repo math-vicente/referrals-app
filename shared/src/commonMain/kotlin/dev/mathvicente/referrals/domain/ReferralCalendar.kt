@@ -12,7 +12,7 @@ import kotlinx.datetime.todayIn
  * O único lugar que conhece o relógio e o fuso (RN-03, ADR-0003).
  * O `AppContainer` injeta o relógio e o fuso; os testes usam um relógio fixo.
  */
-class ReferralCalendar(
+internal class ReferralCalendar(
     private val clock: Clock,
     private val timeZone: TimeZone,
 ) {

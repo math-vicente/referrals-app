@@ -57,7 +57,7 @@ import referrals.shared.generated.resources.status_chip_default
  * - Cada controle lê a sua seleção e tem alvo de 48 dp (RF-26).
  */
 @Composable
-fun FilterBar(
+internal fun FilterBar(
     filters: ReferralFilters,
     valuesHidden: Boolean,
     enabled: Boolean,

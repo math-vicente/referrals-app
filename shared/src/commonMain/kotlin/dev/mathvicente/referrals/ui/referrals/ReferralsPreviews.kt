@@ -10,7 +10,6 @@ import dev.mathvicente.referrals.domain.ReferralStatus
 import dev.mathvicente.referrals.domain.StatusFilter
 import dev.mathvicente.referrals.presentation.referrals.DayGroupUi
 import dev.mathvicente.referrals.presentation.referrals.ReferralItemUi
-import dev.mathvicente.referrals.presentation.referrals.ReferralsContent
 import dev.mathvicente.referrals.presentation.referrals.ReferralsUiState
 import dev.mathvicente.referrals.presentation.referrals.SummaryUi
 import dev.mathvicente.referrals.ui.components.FilterSheetKind
@@ -22,7 +21,7 @@ import kotlinx.datetime.LocalDate
  * formatadores nativos em pt-BR; aqui não se formata nada.
  */
 
-private val previewLoaded = ReferralsContent.Loaded(
+private val previewLoaded = ReferralsUiState.Content.Loaded(
     summary = SummaryUi(ReferralStatus.VALID, count = 4, totalText = "R$ 3.660,00"),
     groups = listOf(
         DayGroupUi(
@@ -68,15 +67,15 @@ private fun PreviewContent(state: ReferralsUiState, openSheet: FilterSheetKind? 
 
 @Preview
 @Composable
-private fun LoadingPreview() = PreviewContent(ReferralsUiState(content = ReferralsContent.Loading))
+private fun LoadingPreview() = PreviewContent(ReferralsUiState(content = ReferralsUiState.Content.Loading))
 
 @Preview
 @Composable
-private fun ErrorPreview() = PreviewContent(ReferralsUiState(content = ReferralsContent.Error))
+private fun ErrorPreview() = PreviewContent(ReferralsUiState(content = ReferralsUiState.Content.Error))
 
 @Preview
 @Composable
-private fun EmptyPreview() = PreviewContent(ReferralsUiState(content = ReferralsContent.Empty))
+private fun EmptyPreview() = PreviewContent(ReferralsUiState(content = ReferralsUiState.Content.Empty))
 
 @Preview
 @Composable
@@ -84,7 +83,7 @@ private fun NoResultsPreview() = PreviewContent(
     ReferralsUiState(
         filters = ReferralFilters(StatusFilter.Only(ReferralStatus.PENDING), PeriodFilter.CURRENT_MONTH),
         isDailyMissionVisible = true,
-        content = ReferralsContent.NoResults,
+        content = ReferralsUiState.Content.NoResults,
     ),
 )
 

@@ -19,7 +19,7 @@ import dev.mathvicente.referrals.ui.theme.ReferralsTheme
  */
 
 /** O detalhe; o padrão é a Gabrielle V do verification 1.12: Válida, R$ 310,00, boleto, 12/03/2026 às 11:42. */
-fun detailUi(
+internal fun detailUi(
     name: String? = "Gabrielle V",
     status: ReferralStatus = ReferralStatus.VALID,
     amountText: String = "R$ 310,00",
@@ -40,23 +40,23 @@ fun detailUi(
     timeText = timeText,
 )
 
-fun loadedDetail(detail: ReferralDetailUi = detailUi(), valuesHidden: Boolean = false): ReferralDetailUiState =
+internal fun loadedDetail(detail: ReferralDetailUi = detailUi(), valuesHidden: Boolean = false): ReferralDetailUiState =
     ReferralDetailUiState.Loaded(detail, valuesHidden)
 
 /** O texto da fase de Pendente (RN-18). */
-const val PENDING_PHASE = "O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir."
+internal const val PENDING_PHASE = "O cliente ainda não concluiu a compra. Reenvie o link para ajudar o cliente a concluir."
 
-const val RESEND_LINK = "Reenviar link ao cliente"
+internal const val RESEND_LINK = "Reenviar link ao cliente"
 
 /** Guarda cada chamada do [ReferralDetailContent], no lugar das funções do ViewModel. */
-class DetailCallbacksRecorder {
+internal class DetailCallbacksRecorder {
     var backs = 0
     var resends = 0
 }
 
 /** Mostra o [ReferralDetailContent] com o [state] observável. [wrapper] envolve a tela (fonte, largura). */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.setDetailContent(
+internal fun ComposeUiTest.setDetailContent(
     state: MutableState<ReferralDetailUiState>,
     recorder: DetailCallbacksRecorder = DetailCallbacksRecorder(),
     wrapper: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
@@ -76,7 +76,7 @@ fun ComposeUiTest.setDetailContent(
 }
 
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.setDetailContent(
+internal fun ComposeUiTest.setDetailContent(
     state: ReferralDetailUiState,
     recorder: DetailCallbacksRecorder = DetailCallbacksRecorder(),
     wrapper: @Composable (content: @Composable () -> Unit) -> Unit = { it() },

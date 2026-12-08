@@ -1,6 +1,7 @@
 package dev.mathvicente.referrals.presentation.referrals
 
 import dev.mathvicente.referrals.data.FakeReferralsDataSource
+import dev.mathvicente.referrals.data.InlineDispatcher
 import dev.mathvicente.referrals.data.ReferralsRepositoryImpl
 import dev.mathvicente.referrals.domain.AnalyticsEvent
 import dev.mathvicente.referrals.domain.PeriodFilter
@@ -39,11 +40,11 @@ class ReferralsViewModelTest {
         val viewModel = referralsViewModel(repository)
 
         advanceTimeBy(1.seconds)
-        assertEquals(ReferralsContent.Loading, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Loading, viewModel.state.value.content)
         assertEquals(ReferralFilters.Default, viewModel.state.value.filters)
 
         advanceUntilIdle()
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
     }
 
     /** CA-26 (RN-21): a fonte falha uma vez; "Tentar novamente" volta para Carregando, relê e mostra o conteúdo. */
@@ -52,14 +53,14 @@ class ReferralsViewModelTest {
         val repository = repositoryOf(referral("ind_001")).apply { failure = ReferralsUnavailableException() }
         val viewModel = referralsViewModel(repository)
         advanceUntilIdle()
-        assertEquals(ReferralsContent.Error, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Error, viewModel.state.value.content)
 
         repository.failure = null
         viewModel.retry()
-        assertEquals(ReferralsContent.Loading, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Loading, viewModel.state.value.content)
         advanceUntilIdle()
 
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
         assertEquals(2, repository.getReferralsCalls)
     }
 
@@ -73,17 +74,17 @@ class ReferralsViewModelTest {
         viewModel.retry()
         advanceUntilIdle()
 
-        assertEquals(ReferralsContent.Error, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Error, viewModel.state.value.content)
         assertEquals(2, repository.getReferralsCalls)
     }
 
     /** CA-28 (RN-21): um JSON ilegível, pelo repositório real, leva a Erro, e não a Sem indicações. */
     @Test
     fun givenUnreadableJson_whenScreenOpens_thenErrorNotEmpty() = viewModelTest {
-        val viewModel = referralsViewModel(ReferralsRepositoryImpl(FakeReferralsDataSource("{ não é json")))
+        val viewModel = referralsViewModel(ReferralsRepositoryImpl(FakeReferralsDataSource("{ não é json"), InlineDispatcher))
         advanceUntilIdle()
 
-        assertEquals(ReferralsContent.Error, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Error, viewModel.state.value.content)
     }
 
     /** CA-30 (RN-21, RN-17): o arquivo `[]` leva a Sem indicações, sem missão do dia. */
@@ -92,7 +93,7 @@ class ReferralsViewModelTest {
         val viewModel = referralsViewModel(repositoryOf())
         advanceUntilIdle()
 
-        assertEquals(ReferralsContent.Empty, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Empty, viewModel.state.value.content)
         assertFalse(viewModel.state.value.isDailyMissionVisible)
     }
 
@@ -116,7 +117,7 @@ class ReferralsViewModelTest {
         val repository = repositoryOf().apply { failure = ReferralsUnavailableException() }
         val viewModel = referralsViewModel(repository, share = share)
         advanceUntilIdle()
-        assertEquals(ReferralsContent.Error, viewModel.state.value.content)
+        assertEquals(ReferralsUiState.Content.Error, viewModel.state.value.content)
 
         viewModel.shareLink(SharePlacement.ERROR_STATE)
         advanceUntilIdle()
@@ -133,7 +134,7 @@ class ReferralsViewModelTest {
         viewModel.selectPeriod(PeriodFilter.CURRENT_MONTH)
 
         val state = viewModel.state.value
-        assertEquals(ReferralsContent.NoResults, state.content)
+        assertEquals(ReferralsUiState.Content.NoResults, state.content)
         assertEquals(PeriodFilter.CURRENT_MONTH, state.filters.period)
         assertTrue(state.filters.isActive)
     }
@@ -149,7 +150,7 @@ class ReferralsViewModelTest {
 
         val state = viewModel.state.value
         assertEquals(ReferralFilters.Default, state.filters)
-        val loaded = assertIs<ReferralsContent.Loaded>(state.content)
+        val loaded = assertIs<ReferralsUiState.Content.Loaded>(state.content)
         assertEquals(2, loaded.groups.sumOf { it.items.size })
     }
 
@@ -159,7 +160,7 @@ class ReferralsViewModelTest {
         val viewModel = referralsViewModel(repositoryOf(referral("ind_001", "2026-03-11T14:00:00Z")))
         advanceUntilIdle()
 
-        assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
         assertTrue(viewModel.state.value.isDailyMissionVisible)
     }
 
@@ -173,7 +174,7 @@ class ReferralsViewModelTest {
 
         viewModel.selectPeriod(PeriodFilter.PREVIOUS_MONTH)
 
-        val loaded = assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        val loaded = assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
         assertEquals(listOf("ind_002"), loaded.groups.flatMap { it.items }.map { it.id })
         assertFalse(viewModel.state.value.isDailyMissionVisible)
     }
@@ -208,7 +209,7 @@ class ReferralsViewModelTest {
         val after = viewModel.state.value
         assertTrue(after.areValuesHidden)
         assertEquals(before.content, after.content)
-        assertEquals(2, assertIs<ReferralsContent.Loaded>(after.content).summary.count)
+        assertEquals(2, assertIs<ReferralsUiState.Content.Loaded>(after.content).summary.count)
 
         viewModel.toggleValuesVisibility()
         assertFalse(viewModel.state.value.areValuesHidden)
@@ -255,7 +256,7 @@ class ReferralsViewModelTest {
         val viewModel = referralsViewModel(repositoryOf(yesterdayValid, today, yesterdayPending))
         advanceUntilIdle()
 
-        val loaded = assertIs<ReferralsContent.Loaded>(viewModel.state.value.content)
+        val loaded = assertIs<ReferralsUiState.Content.Loaded>(viewModel.state.value.content)
         assertEquals(SummaryUi(ReferralStatus.VALID, count = 2, totalText = "¤43000"), loaded.summary)
         assertEquals(
             listOf(
@@ -297,11 +298,11 @@ class ReferralsViewModelTest {
                 val state = viewModel.state.value
                 assertEquals(ReferralFilters(status, period), state.filters)
                 when (val content = state.content) {
-                    is ReferralsContent.Loaded -> {
+                    is ReferralsUiState.Content.Loaded -> {
                         val items = content.groups.flatMap { it.items }
                         assertEquals(items.count { it.status == content.summary.status }, content.summary.count, "$status $period")
                     }
-                    ReferralsContent.NoResults -> Unit
+                    ReferralsUiState.Content.NoResults -> Unit
                     else -> error("estado inesperado em $status $period: $content")
                 }
             }
@@ -327,9 +328,9 @@ class ReferralsViewModelTest {
             viewModel.clearFilters()
             assertEquals(before, viewModel.state.value)
         }
-        assertEquals(ReferralsContent.Loading, loading.state.value.content)
-        assertEquals(ReferralsContent.Error, error.state.value.content)
-        assertEquals(ReferralsContent.Empty, empty.state.value.content)
+        assertEquals(ReferralsUiState.Content.Loading, loading.state.value.content)
+        assertEquals(ReferralsUiState.Content.Error, error.state.value.content)
+        assertEquals(ReferralsUiState.Content.Empty, empty.state.value.content)
         assertTrue(analytics.events.none { it is AnalyticsEvent.ReferralsFilterApplied })
     }
 

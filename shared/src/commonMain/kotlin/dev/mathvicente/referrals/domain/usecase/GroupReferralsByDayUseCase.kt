@@ -8,7 +8,7 @@ import dev.mathvicente.referrals.domain.ReferralCalendar
  * Agrupa o recorte pela data local (RN-12): os dias do mais recente ao mais antigo; no dia,
  * o `createdAt` mais recente primeiro e, no empate, o `id` crescente. Marca o grupo de hoje (RN-13).
  */
-class GroupReferralsByDayUseCase(private val calendar: ReferralCalendar) {
+internal class GroupReferralsByDayUseCase(private val calendar: ReferralCalendar) {
 
     operator fun invoke(slice: List<Referral>): List<DayGroup> {
         val today = calendar.today()

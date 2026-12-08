@@ -22,7 +22,7 @@ import referrals.shared.generated.resources.phase_title
  * é lido em seguida, como um nó próprio.
  */
 @Composable
-fun PhaseCard(text: String, modifier: Modifier = Modifier) {
+internal fun PhaseCard(text: String, modifier: Modifier = Modifier) {
     val colors = ReferralsTheme.colors
     val dimens = ReferralsTheme.dimens
     Column(

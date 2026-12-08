@@ -5,13 +5,13 @@ import dev.mathvicente.referrals.domain.AnalyticsTracker
 import dev.mathvicente.referrals.domain.StatusFilter
 
 /** A plataforma que todo evento leva na propriedade global `platform` (analytics.md). */
-enum class AnalyticsPlatform { ANDROID, IOS }
+internal enum class AnalyticsPlatform { ANDROID, IOS }
 
 /**
  * Imprime uma linha por evento, sem integração real (analytics.md):
  * `[analytics] referral_detail_opened status=pending platform=ios`.
  */
-class ConsoleAnalyticsTracker(
+internal class ConsoleAnalyticsTracker(
     private val platform: AnalyticsPlatform,
     private val sink: (String) -> Unit = ::println,
 ) : AnalyticsTracker {

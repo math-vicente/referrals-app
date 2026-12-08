@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
  * entrar no repositório. Cada par de texto foi conferido por contraste: texto ≥ 4,5:1, bordas e ícones ≥ 3:1 (RF-26).
  */
 @Immutable
-data class ReferralsColors(
+internal data class ReferralsColors(
     /** Chip ativo, valor total, botões principais. #00875A no branco: 4,55:1. */
     val accent: Color = Color(0xFF00875A),
     val onAccent: Color = Color(0xFFFFFFFF),
@@ -32,7 +32,7 @@ data class ReferralsColors(
 
 /** As cores de cada tag de status: fundo e texto. O texto tem ≥ 4,5:1 com o fundo da tag. */
 @Immutable
-data class StatusColors(
+internal data class StatusColors(
     /** Verde: 6,2:1. */
     val valid: TagColors = TagColors(container = Color(0xFFE3F5EC), content = Color(0xFF00663F)),
     /** Cinza: 7,4:1. */
@@ -46,4 +46,4 @@ data class StatusColors(
 )
 
 @Immutable
-data class TagColors(val container: Color, val content: Color)
+internal data class TagColors(val container: Color, val content: Color)

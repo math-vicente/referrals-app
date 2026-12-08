@@ -39,7 +39,7 @@ import referrals.shared.generated.resources.sheet_period
 import referrals.shared.generated.resources.sheet_status
 
 /** Qual folha está aberta (UI-001): o chip de período, o chip de status ou o funil. */
-enum class FilterSheetKind { PERIOD, STATUS, ALL }
+internal enum class FilterSheetKind { PERIOD, STATUS, ALL }
 
 /**
  * A folha inferior de filtros (RF-07, RF-08, RF-11). A folha não decide nada: o toque numa opção chama o
@@ -47,7 +47,7 @@ enum class FilterSheetKind { PERIOD, STATUS, ALL }
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterSheet(
+internal fun FilterSheet(
     kind: FilterSheetKind,
     filters: ReferralFilters,
     onSelectPeriod: (PeriodFilter) -> Unit,
@@ -71,7 +71,7 @@ fun FilterSheet(
  * botão "Limpar filtros" (RF-11). Não há quantidade ao lado das opções (REQ-002, Fora de escopo).
  */
 @Composable
-fun FilterSheetContent(
+internal fun FilterSheetContent(
     kind: FilterSheetKind,
     filters: ReferralFilters,
     onSelectPeriod: (PeriodFilter) -> Unit,

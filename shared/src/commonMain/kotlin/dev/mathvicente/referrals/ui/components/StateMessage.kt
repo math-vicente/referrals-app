@@ -26,20 +26,20 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /** O desenho de uma [StateMessage]: um ícone tingido ou uma ilustração com as próprias cores. Os dois são decorativos. */
-sealed interface StateArt {
+internal sealed interface StateArt {
     data class Icon(val resource: DrawableResource) : StateArt
     data class Illustration(val resource: DrawableResource) : StateArt
 }
 
 /** Um botão de uma [StateMessage]. */
-data class StateAction(val label: String, val onClick: () -> Unit)
+internal data class StateAction(val label: String, val onClick: () -> Unit)
 
 /**
  * A mensagem centralizada de um estado (UI-001, UI-002): o desenho, o título como heading e live region
  * educada, o texto, o botão principal e o secundário opcional. Os botões têm pelo menos 48 dp (RF-26).
  */
 @Composable
-fun StateMessage(
+internal fun StateMessage(
     art: StateArt?,
     title: String,
     body: String?,

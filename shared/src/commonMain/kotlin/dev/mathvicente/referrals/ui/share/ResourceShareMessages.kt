@@ -9,7 +9,7 @@ import referrals.shared.generated.resources.share_message_customer_no_name
 import referrals.shared.generated.resources.share_message_partner
 
 /** Lê as mensagens de compartilhamento do `strings.xml` (UI-001, UI-002), fora de um Composable. */
-class ResourceShareMessages : ShareMessages {
+internal class ResourceShareMessages : ShareMessages {
 
     override suspend fun partnerInvite(link: PartnerLink): String =
         getString(Res.string.share_message_partner, link.url)

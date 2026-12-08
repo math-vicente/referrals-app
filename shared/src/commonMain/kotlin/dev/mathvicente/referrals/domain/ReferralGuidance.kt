@@ -4,7 +4,7 @@ package dev.mathvicente.referrals.domain
  * A fase da indicação, mostrada no detalhe (RN-18). Só a fase de [ReferralStatus.PENDING]
  * tem ação (RN-19). O texto de cada fase fica no `strings.xml`, mapeado pela UI.
  */
-enum class ReferralGuidance(val hasResendAction: Boolean) {
+internal enum class ReferralGuidance(val hasResendAction: Boolean) {
     COMMISSION_CONFIRMED(hasResendAction = false),
     AWAITING_CUSTOMER(hasResendAction = true),
     UNDER_REVIEW(hasResendAction = false),

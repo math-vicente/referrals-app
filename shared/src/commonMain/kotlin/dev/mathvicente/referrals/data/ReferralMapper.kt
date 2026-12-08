@@ -10,7 +10,7 @@ import kotlin.time.Instant
 import kotlinx.serialization.json.JsonNull
 
 /** Aplica o contrato da data-source.md: cada item vira uma [Referral] ou é descartado. Nunca lança exceção. */
-class ReferralMapper {
+internal class ReferralMapper {
 
     /**
      * Mapeia os itens na ordem do arquivo. Um `null` é um item que não pôde ser decodificado.

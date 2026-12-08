@@ -46,6 +46,8 @@ gradle/libs.versions.toml   todas as versões
 | `presentation` | `ReferralsViewModel`, `ReferralDetailViewModel`, `UiState`, `MoneyFormatter`, `DateFormatter`, `ShareLauncher` | `domain` | Composables, `data` concreto |
 | `ui` | telas `Screen` (stateful) e `Content` (stateless), componentes, tema, `NavHost` | `presentation` | regra de negócio, formatação, relógio |
 
+- **Visibilidade:** o `shared` usa `explicitApi()`. Tudo é `internal`, menos os pontos de entrada dos hosts: `App`, `DebugApp`, `androidAppContainer`, `MainViewController` e os tipos das suas assinaturas (`AppContainer` e `DebugScenario`, com construtor e membros `internal`). Assim, o framework iOS exporta só o que o Swift chama.
+
 ## Domínio
 - **`ReferralCalendar(clock, timeZone)`** fornece `today()`, `localDate(instant)` e `localDateTime(instant)`. É o único lugar que conhece o relógio e o fuso (RN-03).
 - **Use cases:** classes com `operator fun invoke`.
@@ -69,17 +71,19 @@ data class ReferralsUiState(
     val filters: ReferralFilters = ReferralFilters.Default,
     val areValuesHidden: Boolean = false,
     val isDailyMissionVisible: Boolean = false,
-    val content: ReferralsContent = ReferralsContent.Loading,
-)
-
-sealed interface ReferralsContent {
-    data object Loading : ReferralsContent
-    data object Error : ReferralsContent
-    data object Empty : ReferralsContent
-    data object NoResults : ReferralsContent
-    data class Loaded(val summary: SummaryUi, val groups: List<DayGroupUi>) : ReferralsContent
+    val content: Content = Content.Loading,
+) {
+    sealed interface Content {
+        data object Loading : Content
+        data object Error : Content
+        data object Empty : Content
+        data object NoResults : Content
+        data class Loaded(val summary: SummaryUi, val groups: List<DayGroupUi>) : Content
+    }
 }
 ```
+
+- O selado `Content` fica aninhado em `ReferralsUiState`, para não ter o mesmo nome do Composable `ReferralsContent`.
 
 - **`ReferralsViewModel`:**
   - expõe `val state: StateFlow<ReferralsUiState>`;
@@ -98,6 +102,7 @@ sealed interface ReferralsContent {
 - `AppContainer` cria tudo à mão: a fonte, o parser, o repositório, o `ReferralCalendar`, os use cases, os formatadores, o `ShareLauncher`, o `AnalyticsTracker` e o `PartnerLink`.
 - Os ViewModels são criados com `viewModel { }` do Lifecycle multiplataforma, a partir do container.
 - O release usa `Clock.System` e `TimeZone.currentSystemDefault()`. Nenhum outro lugar chama o relógio do sistema.
+- A leitura do arquivo roda no `Dispatchers.IO`, padrão do `ResourceReferralsDataSource`. O `ReferralsRepositoryImpl` recebe o `parseDispatcher`, que decodifica e mapeia o JSON fora da thread principal. O padrão do `AppContainer` é `Dispatchers.Default`; os testes passam `Dispatchers.Unconfined`, na mesma thread, e o tempo virtual continua valendo.
 - O `AppContainer` fica em `commonMain` e recebe do host os formatadores, o `ShareLauncher` e a `AnalyticsPlatform`. Cada plataforma tem uma função de fábrica, sem `expect`/`actual`:
   - `androidAppContainer(context)`, em `androidMain`, passa o `applicationContext` ao `AndroidShareLauncher` e usa `AnalyticsPlatform.ANDROID`;
   - `iosAppContainer()`, em `iosMain`, usa `AnalyticsPlatform.IOS`.
@@ -171,6 +176,7 @@ As versões ficam só em `gradle/libs.versions.toml`. O Android exige no mínimo
 |---|---|---|
 | Domínio | filtro, intervalos, agrupamento, resumo, missão, fase | `commonTest`: JVM e simulador iOS |
 | Dados | mapper, conversão de dinheiro, tolerância do contrato, erro de JSON | `commonTest` |
+| Oráculos (arquivo real) | os números do [verification.md](../delivery/verification.md), cenário Padrão, sobre o `statements.json` real: o mesmo resultado nas duas plataformas (CA-43) | `commonTest`: simulador iOS e emulador Android; fora da JVM, porque `Res.readBytes` só acha o recurso no dispositivo |
 | ViewModel | estados, filtros, olho, compartilhamento e eventos, com fakes e relógio fixo | `commonTest` |
 | Formatadores | pt-BR e en-US, com os mesmos casos | `androidHostTest` e `iosTest` |
 | UI | estados, filtros, missão, detalhe e semântica, sobre os `Content` sem estado | `commonTest` com `runComposeUiTest`: simulador iOS e emulador Android |

@@ -19,7 +19,7 @@ import referrals.shared.generated.resources.money_hidden
  * Nunca usa `maxLines`: com fonte grande, o valor quebra linha e nunca é cortado (RF-28).
  */
 @Composable
-fun MoneyText(
+internal fun MoneyText(
     text: String,
     hidden: Boolean,
     style: TextStyle,
@@ -39,5 +39,5 @@ fun MoneyText(
 
 /** O texto que o leitor de tela lê para um valor: o valor formatado, ou "valor oculto" (RF-25). */
 @Composable
-fun moneySpokenText(text: String, hidden: Boolean): String =
+internal fun moneySpokenText(text: String, hidden: Boolean): String =
     if (hidden) stringResource(Res.string.a11y_money_hidden) else text

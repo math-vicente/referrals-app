@@ -1,7 +1,7 @@
 package dev.mathvicente.referrals.domain
 
 /** Registra eventos de produto (analytics.md). Só os ViewModels disparam eventos. */
-interface AnalyticsTracker {
+internal interface AnalyticsTracker {
     fun track(event: AnalyticsEvent)
 }
 
@@ -9,7 +9,7 @@ interface AnalyticsTracker {
  * Os eventos de produto (analytics.md). São tipos selados, sem nenhum campo de texto livre:
  * nunca levam nome, `id`, valor em dinheiro nem link (Privacidade, CA-58).
  */
-sealed interface AnalyticsEvent {
+internal sealed interface AnalyticsEvent {
 
     /** `referrals_screen_viewed`: uma vez por leitura, quando a tela sai de Carregando (CA-52, CA-53). */
     data class ReferralsScreenViewed(

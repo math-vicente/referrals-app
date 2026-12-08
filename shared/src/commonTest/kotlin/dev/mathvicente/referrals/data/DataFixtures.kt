@@ -1,9 +1,11 @@
 package dev.mathvicente.referrals.data
 
 import dev.mathvicente.referrals.domain.ReferralsLoad
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
 /** Fonte falsa, escrita à mão (ADR-0004). Devolve [text] ou lança [failure], e conta as leituras. */
-class FakeReferralsDataSource(
+internal class FakeReferralsDataSource(
     var text: String = "[]",
     var failure: Throwable? = null,
 ) : ReferralsDataSource {
@@ -34,7 +36,7 @@ private val BASE_ITEM: Map<String, String> = linkedMapOf(
  * Um item JSON válido, com [overrides] aplicados. Cada valor é um fragmento JSON cru
  * (`"\"x\""`, `"null"`, `"-1"`); um valor `null` remove o campo.
  */
-fun itemJson(vararg overrides: Pair<String, String?>): String {
+internal fun itemJson(vararg overrides: Pair<String, String?>): String {
     val fields = BASE_ITEM.toMutableMap<String, String?>()
     overrides.forEach { (key, value) -> fields[key] = value }
     return fields.entries
@@ -43,8 +45,11 @@ fun itemJson(vararg overrides: Pair<String, String?>): String {
 }
 
 /** Uma lista JSON com os [items]. */
-fun listJson(vararg items: String): String = items.joinToString(prefix = "[", postfix = "]")
+internal fun listJson(vararg items: String): String = items.joinToString(prefix = "[", postfix = "]")
 
 /** Lê [json] pelo repositório real, com a fonte falsa. */
-suspend fun loadFrom(json: String): ReferralsLoad =
-    ReferralsRepositoryImpl(FakeReferralsDataSource(json)).getReferrals()
+internal suspend fun loadFrom(json: String): ReferralsLoad =
+    ReferralsRepositoryImpl(FakeReferralsDataSource(json), InlineDispatcher).getReferrals()
+
+/** O dispatcher de decodificação dos testes: roda na mesma thread, e o tempo virtual do `runTest` continua valendo. */
+internal val InlineDispatcher: CoroutineDispatcher = Dispatchers.Unconfined

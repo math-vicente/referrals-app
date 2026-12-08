@@ -23,7 +23,7 @@ import dev.mathvicente.referrals.ui.theme.ReferralsTheme
  * e do detalhe são limpos juntos. Entrar de novo abre com os valores visíveis (RN-16) e repete o cenário.
  */
 @Composable
-fun DebugApp(
+public fun DebugApp(
     containerFor: (DebugScenario) -> AppContainer,
     navController: NavHostController = rememberNavController(),
 ) {

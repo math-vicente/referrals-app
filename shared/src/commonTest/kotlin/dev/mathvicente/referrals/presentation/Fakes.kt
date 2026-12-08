@@ -12,7 +12,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 /** Guarda cada texto enviado à folha de compartilhamento (ADR-0004). */
-class FakeShareLauncher : ShareLauncher {
+internal class FakeShareLauncher : ShareLauncher {
     val shared = mutableListOf<String>()
     override fun share(text: String) {
         shared += text
@@ -20,7 +20,7 @@ class FakeShareLauncher : ShareLauncher {
 }
 
 /** Guarda cada evento recebido (analytics.md, Implementação). */
-class FakeAnalyticsTracker : AnalyticsTracker {
+internal class FakeAnalyticsTracker : AnalyticsTracker {
     val events = mutableListOf<AnalyticsEvent>()
     override fun track(event: AnalyticsEvent) {
         events += event
@@ -28,19 +28,19 @@ class FakeAnalyticsTracker : AnalyticsTracker {
 }
 
 /** Formata como `¤{centavos}`: deixa claro no teste que o texto saiu do formatador. */
-class FakeMoneyFormatter : MoneyFormatter {
+internal class FakeMoneyFormatter : MoneyFormatter {
     override fun format(money: Money): String = "¤${money.cents}"
 }
 
 /** Formata como `long:{data}`, `short:{data}` e `time:{hora}`, no formato ISO. */
-class FakeDateFormatter : DateFormatter {
+internal class FakeDateFormatter : DateFormatter {
     override fun formatLongDate(date: LocalDate): String = "long:$date"
     override fun formatShortDate(date: LocalDate): String = "short:$date"
     override fun formatShortTime(time: LocalTime): String = "time:$time"
 }
 
 /** Monta `invite|{link}` e `remind|{primeiro nome}|{link}`, sem ler recurso. */
-class FakeShareMessages : ShareMessages {
+internal class FakeShareMessages : ShareMessages {
     override suspend fun partnerInvite(link: PartnerLink): String = "invite|${link.url}"
     override suspend fun customerReminder(firstName: String?, link: PartnerLink): String =
         "remind|$firstName|${link.url}"

@@ -23,7 +23,7 @@ class ReferralsRepositoryImplTest {
     /** CA-28 (RN-21): um JSON ilegível leva a Erro, e não a Sem indicações. */
     @Test
     fun givenUnreadableJson_whenGettingReferrals_thenThrowsReferralsUnavailable() = runTest {
-        val repository = ReferralsRepositoryImpl(FakeReferralsDataSource("{not json"))
+        val repository = ReferralsRepositoryImpl(FakeReferralsDataSource("{not json"), InlineDispatcher)
 
         assertFailsWith<ReferralsUnavailableException> { repository.getReferrals() }
     }
@@ -32,7 +32,7 @@ class ReferralsRepositoryImplTest {
     @Test
     fun givenJsonThatIsNotAList_whenGettingReferrals_thenThrowsReferralsUnavailable() = runTest {
         listOf("""{"items":[]}""", "null", "\"x\"", "42", "").forEach { text ->
-            val repository = ReferralsRepositoryImpl(FakeReferralsDataSource(text))
+            val repository = ReferralsRepositoryImpl(FakeReferralsDataSource(text), InlineDispatcher)
 
             assertFailsWith<ReferralsUnavailableException>("texto \"$text\"") { repository.getReferrals() }
         }
@@ -42,7 +42,7 @@ class ReferralsRepositoryImplTest {
     @Test
     fun givenFailingSource_whenGettingReferrals_thenThrowsReferralsUnavailable() = runTest {
         val failure = IllegalStateException("disk")
-        val repository = ReferralsRepositoryImpl(FakeReferralsDataSource(failure = failure))
+        val repository = ReferralsRepositoryImpl(FakeReferralsDataSource(failure = failure), InlineDispatcher)
 
         val error = assertFailsWith<ReferralsUnavailableException> { repository.getReferrals() }
         assertSame(failure, error.cause)
@@ -112,7 +112,7 @@ class ReferralsRepositoryImplTest {
     @Test
     fun givenLoadedList_whenGettingReferralById_thenUsesMemoryWithoutRereading() = runTest {
         val source = FakeReferralsDataSource(listJson(itemJson(), itemJson("id" to "\"ind_002\"")))
-        val repository = ReferralsRepositoryImpl(source)
+        val repository = ReferralsRepositoryImpl(source, InlineDispatcher)
         repository.getReferrals()
 
         assertEquals("ind_002", repository.getReferral("ind_002")?.id)
@@ -124,7 +124,7 @@ class ReferralsRepositoryImplTest {
     @Test
     fun givenNoLoadedList_whenGettingReferralById_thenReadsSourceOnce() = runTest {
         val source = FakeReferralsDataSource(listJson(itemJson()))
-        val repository = ReferralsRepositoryImpl(source)
+        val repository = ReferralsRepositoryImpl(source, InlineDispatcher)
 
         assertEquals("ind_001", repository.getReferral("ind_001")?.id)
         assertNull(repository.getReferral("ind_999"))
@@ -135,7 +135,7 @@ class ReferralsRepositoryImplTest {
     @Test
     fun givenRetry_whenGettingReferralsAgain_thenRereadsSource() = runTest {
         val source = FakeReferralsDataSource(listJson(itemJson()))
-        val repository = ReferralsRepositoryImpl(source)
+        val repository = ReferralsRepositoryImpl(source, InlineDispatcher)
         repository.getReferrals()
 
         source.failure = IllegalStateException("offline")

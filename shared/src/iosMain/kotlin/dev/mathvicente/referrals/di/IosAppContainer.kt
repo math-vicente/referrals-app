@@ -10,7 +10,7 @@ import dev.mathvicente.referrals.platform.IosShareLauncher
  * O [AppContainer] do release no iOS, com as implementações nativas, o arquivo real e o relógio do sistema
  * (system-design, Montagem de dependências).
  */
-fun iosAppContainer(): AppContainer = AppContainer(
+internal fun iosAppContainer(): AppContainer = AppContainer(
     moneyFormatter = IosMoneyFormatter(),
     dateFormatter = IosDateFormatter(),
     shareLauncher = IosShareLauncher(),
@@ -18,7 +18,7 @@ fun iosAppContainer(): AppContainer = AppContainer(
 )
 
 /** O [AppContainer] de uma entrada no [scenario] de debug: a fonte, o relógio e o fuso vêm do cenário. */
-fun iosAppContainer(scenario: DebugScenario): AppContainer = AppContainer(
+internal fun iosAppContainer(scenario: DebugScenario): AppContainer = AppContainer(
     moneyFormatter = IosMoneyFormatter(),
     dateFormatter = IosDateFormatter(),
     shareLauncher = IosShareLauncher(),

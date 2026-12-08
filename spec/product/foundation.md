@@ -72,7 +72,7 @@ Esta é a linguagem obrigatória da spec e do código.
 | Forma de pagamento | `PaymentMethod` | como o cliente paga: Boleto ou Cartão | canal |
 | Link do parceiro | `PartnerLink` | o endereço que o parceiro compartilha para indicar | o canal "Link de indicação" |
 | Missão do dia | `isDailyMissionVisible` | o cartão que convida a compartilhar o link quando não há indicação hoje | o estado Sem indicações |
-| Sem indicações | `ReferralsContent.Empty` | o arquivo não tem nenhuma indicação | Sem resultado |
-| Sem resultado | `ReferralsContent.NoResults` | há indicações, mas o recorte está vazio | Sem indicações |
+| Sem indicações | `ReferralsUiState.Content.Empty` | o arquivo não tem nenhuma indicação | Sem resultado |
+| Sem resultado | `ReferralsUiState.Content.NoResults` | há indicações, mas o recorte está vazio | Sem indicações |
 | Ocultar valores | `areValuesHidden` | troca todo valor em dinheiro por uma máscara | apagar dados |
 | Cenário de debug | `DebugScenario` | uma combinação de fonte e relógio, só no build de debug | estado da tela |

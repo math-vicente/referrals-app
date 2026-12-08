@@ -20,7 +20,7 @@ import referrals.shared.generated.resources.debug_scenario_slow_loading_descript
  */
 
 /** O nome do cenário, como na tabela do system-design. */
-val DebugScenario.label: StringResource
+internal val DebugScenario.label: StringResource
     get() = when (this) {
         DebugScenario.DEFAULT -> Res.string.debug_scenario_default
         DebugScenario.NO_REFERRAL_TODAY -> Res.string.debug_scenario_no_referral_today
@@ -30,7 +30,7 @@ val DebugScenario.label: StringResource
     }
 
 /** O que o cenário faz e qual é o "hoje" dele. A data é texto fixo e repete o relógio do cenário. */
-val DebugScenario.description: StringResource
+internal val DebugScenario.description: StringResource
     get() = when (this) {
         DebugScenario.DEFAULT -> Res.string.debug_scenario_default_description
         DebugScenario.NO_REFERRAL_TODAY -> Res.string.debug_scenario_no_referral_today_description

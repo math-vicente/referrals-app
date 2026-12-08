@@ -37,7 +37,7 @@ import referrals.shared.generated.resources.loading
  * os blocos não são lidos (CA-25).
  */
 @Composable
-fun LoadingSkeleton(modifier: Modifier = Modifier) {
+internal fun LoadingSkeleton(modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.loading)
     Column(
         modifier = modifier

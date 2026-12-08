@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  * O ViewModel do detalhe da indicação [id] (REQ-005). [valuesHidden] é o olho da lista (RF-34).
  * Registra `referral_detail_opened` uma vez, quando chega em Com conteúdo (CA-56).
  */
-class ReferralDetailViewModel(
+internal class ReferralDetailViewModel(
     private val id: String,
     private val valuesHidden: Boolean,
     private val getReferralById: GetReferralByIdUseCase,

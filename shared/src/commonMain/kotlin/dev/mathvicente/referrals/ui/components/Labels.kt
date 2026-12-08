@@ -57,7 +57,7 @@ import referrals.shared.generated.resources.summary_count_valid
  */
 
 /** O rótulo do status, na tag e nas opções (RN-01, RN-02). */
-val ReferralStatus.label: StringResource
+internal val ReferralStatus.label: StringResource
     get() = when (this) {
         ReferralStatus.VALID -> Res.string.status_valid
         ReferralStatus.PENDING -> Res.string.status_pending
@@ -68,14 +68,14 @@ val ReferralStatus.label: StringResource
     }
 
 /** O rótulo da opção de status: "Todos" ou o rótulo do status (RN-04). */
-val StatusFilter.label: StringResource
+internal val StatusFilter.label: StringResource
     get() = when (this) {
         StatusFilter.All -> Res.string.status_all
         is StatusFilter.Only -> status.label
     }
 
 /** O rótulo da quantidade do resumo, pelo status do resumo (RN-10). */
-val ReferralStatus.summaryCountLabel: StringResource
+internal val ReferralStatus.summaryCountLabel: StringResource
     get() = when (this) {
         ReferralStatus.VALID -> Res.string.summary_count_valid
         ReferralStatus.PENDING -> Res.string.summary_count_pending
@@ -86,7 +86,7 @@ val ReferralStatus.summaryCountLabel: StringResource
     }
 
 /** O rótulo do período, no chip e nas opções (RN-05). */
-val PeriodFilter.label: StringResource
+internal val PeriodFilter.label: StringResource
     get() = when (this) {
         PeriodFilter.ALL_TIME -> Res.string.period_all_time
         PeriodFilter.CURRENT_MONTH -> Res.string.period_current_month
@@ -97,7 +97,7 @@ val PeriodFilter.label: StringResource
     }
 
 /** O período dentro da frase do Sem resultado: "no mês atual" (UI-001). */
-val PeriodFilter.phrase: StringResource
+internal val PeriodFilter.phrase: StringResource
     get() = when (this) {
         PeriodFilter.ALL_TIME -> Res.string.period_phrase_all_time
         PeriodFilter.CURRENT_MONTH -> Res.string.period_phrase_current_month
@@ -108,7 +108,7 @@ val PeriodFilter.phrase: StringResource
     }
 
 /** O rótulo do canal (data-source.md). */
-val ReferralChannel.label: StringResource
+internal val ReferralChannel.label: StringResource
     get() = when (this) {
         ReferralChannel.REFERRAL_LINK -> Res.string.channel_referral_link
         ReferralChannel.READY_DELIVERY -> Res.string.channel_ready_delivery
@@ -117,7 +117,7 @@ val ReferralChannel.label: StringResource
     }
 
 /** O nome da forma de pagamento, lido pelo leitor de tela (UI-001). */
-val PaymentMethod.label: StringResource
+internal val PaymentMethod.label: StringResource
     get() = when (this) {
         PaymentMethod.BOLETO -> Res.string.payment_boleto
         PaymentMethod.CARD -> Res.string.payment_card
@@ -125,7 +125,7 @@ val PaymentMethod.label: StringResource
     }
 
 /** O texto da fase, no bloco "Em que fase está" do detalhe (RN-18). */
-val ReferralGuidance.text: StringResource
+internal val ReferralGuidance.text: StringResource
     get() = when (this) {
         ReferralGuidance.COMMISSION_CONFIRMED -> Res.string.phase_commission_confirmed
         ReferralGuidance.AWAITING_CUSTOMER -> Res.string.phase_awaiting_customer
@@ -136,7 +136,7 @@ val ReferralGuidance.text: StringResource
     }
 
 /** O ícone da forma de pagamento; o desconhecido tem um ícone neutro (data-source.md). */
-val PaymentMethod.icon: DrawableResource
+internal val PaymentMethod.icon: DrawableResource
     get() = when (this) {
         PaymentMethod.BOLETO -> Res.drawable.ic_boleto
         PaymentMethod.CARD -> Res.drawable.ic_card

@@ -1,7 +1,7 @@
 package dev.mathvicente.referrals.domain
 
 /** Filtro de status, de seleção única (RN-04). O padrão é [All] (RN-08). */
-sealed interface StatusFilter {
+internal sealed interface StatusFilter {
 
     /** Todos os status, inclusive [ReferralStatus.UNKNOWN] (RN-02). */
     data object All : StatusFilter

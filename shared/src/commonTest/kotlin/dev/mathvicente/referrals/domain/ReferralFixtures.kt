@@ -5,19 +5,19 @@ import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
 /** Relógio fixo, escrito à mão, para testes determinísticos (ADR-0004). */
-class FixedClock(private val instant: Instant) : Clock {
+internal class FixedClock(private val instant: Instant) : Clock {
     override fun now(): Instant = instant
 }
 
-val SaoPaulo: TimeZone = TimeZone.of("America/Sao_Paulo")
+internal val SaoPaulo: TimeZone = TimeZone.of("America/Sao_Paulo")
 
 /** 12/03/2026 às 12:00 em São Paulo: o "hoje" padrão dos testes. */
-const val TODAY_NOON = "2026-03-12T15:00:00Z"
+internal const val TODAY_NOON = "2026-03-12T15:00:00Z"
 
-fun calendarAt(instant: String = TODAY_NOON): ReferralCalendar =
+internal fun calendarAt(instant: String = TODAY_NOON): ReferralCalendar =
     ReferralCalendar(FixedClock(Instant.parse(instant)), SaoPaulo)
 
-fun referral(
+internal fun referral(
     id: String,
     createdAt: String = "2026-03-12T14:00:00Z",
     status: ReferralStatus = ReferralStatus.VALID,

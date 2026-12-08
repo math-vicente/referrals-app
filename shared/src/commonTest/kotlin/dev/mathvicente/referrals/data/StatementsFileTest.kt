@@ -12,7 +12,7 @@ class StatementsFileTest {
      */
     @Test
     fun givenRealStatementsFile_whenLoadingThroughResourceSource_thenDecodesAllWithoutDiscards() = runTest {
-        val load = ReferralsRepositoryImpl(ResourceReferralsDataSource()).getReferrals()
+        val load = ReferralsRepositoryImpl(ResourceReferralsDataSource(), InlineDispatcher).getReferrals()
 
         assertEquals(40, load.referrals.size)
         assertEquals(0, load.discardedCount)

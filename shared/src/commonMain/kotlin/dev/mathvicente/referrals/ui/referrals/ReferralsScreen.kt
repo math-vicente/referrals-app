@@ -22,7 +22,7 @@ import dev.mathvicente.referrals.ui.components.FilterSheetKind
  * mantém a rolagem (RF-35).
  */
 @Composable
-fun ReferralsScreen(
+internal fun ReferralsScreen(
     viewModel: ReferralsViewModel,
     onItemClick: (id: String, valuesHidden: Boolean) -> Unit,
     onBack: (() -> Unit)?,

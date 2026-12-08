@@ -27,14 +27,14 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 /** O link fictício do parceiro (RN-20). */
-val PARTNER_LINK = PartnerLink("https://example.com/indique/parceiro-demo")
+internal val PARTNER_LINK = PartnerLink("https://example.com/indique/parceiro-demo")
 
 /**
  * Roda um teste de ViewModel com o Main trocado por um [StandardTestDispatcher] (ADR-0004).
  * O `viewModelScope` usa o mesmo relógio virtual do teste: nada roda antes de `advanceUntilIdle()`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun viewModelTest(block: suspend TestScope.() -> Unit): TestResult {
+internal fun viewModelTest(block: suspend TestScope.() -> Unit): TestResult {
     val dispatcher = StandardTestDispatcher()
     Dispatchers.setMain(dispatcher)
     try {
@@ -45,11 +45,11 @@ fun viewModelTest(block: suspend TestScope.() -> Unit): TestResult {
 }
 
 /** Um repositório falso com estas indicações e [discarded] itens descartados. */
-fun repositoryOf(vararg referrals: Referral, discarded: Int = 0): FakeReferralsRepository =
+internal fun repositoryOf(vararg referrals: Referral, discarded: Int = 0): FakeReferralsRepository =
     FakeReferralsRepository(ReferralsLoad(referrals.toList(), discarded))
 
 /** O ViewModel da lista com os use cases reais do domínio, fakes nativos e relógio fixo em São Paulo. */
-fun referralsViewModel(
+internal fun referralsViewModel(
     repository: ReferralsRepository,
     calendar: ReferralCalendar = calendarAt(),
     share: ShareLauncher = FakeShareLauncher(),
@@ -69,7 +69,7 @@ fun referralsViewModel(
 )
 
 /** O ViewModel do detalhe com o use case real, fakes nativos e relógio fixo em São Paulo. */
-fun detailViewModel(
+internal fun detailViewModel(
     id: String,
     repository: ReferralsRepository,
     valuesHidden: Boolean = false,

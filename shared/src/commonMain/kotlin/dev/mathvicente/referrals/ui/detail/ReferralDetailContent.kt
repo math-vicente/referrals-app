@@ -60,7 +60,7 @@ import referrals.shared.generated.resources.resend_link
  * "Reenviar link ao cliente", que só aparece quando a fase tem a ação, isto é, em Pendente (RN-19).
  */
 @Composable
-fun ReferralDetailContent(
+internal fun ReferralDetailContent(
     state: ReferralDetailUiState,
     onBack: () -> Unit,
     onResendLink: () -> Unit,

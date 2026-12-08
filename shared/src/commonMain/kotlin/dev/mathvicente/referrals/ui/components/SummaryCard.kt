@@ -29,7 +29,7 @@ import referrals.shared.generated.resources.summary_total
  * sem mover o foco (RF-24). Com a fonte a partir de 150%, as duas colunas empilham (RF-28).
  */
 @Composable
-fun SummaryCard(summary: SummaryUi, hidden: Boolean, modifier: Modifier = Modifier) {
+internal fun SummaryCard(summary: SummaryUi, hidden: Boolean, modifier: Modifier = Modifier) {
     val countLabel = stringResource(summary.status.summaryCountLabel)
     val totalLabel = stringResource(Res.string.summary_total)
     val countText = summary.count.toString()

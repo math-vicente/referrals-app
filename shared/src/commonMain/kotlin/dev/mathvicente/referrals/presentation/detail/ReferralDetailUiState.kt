@@ -6,7 +6,7 @@ import dev.mathvicente.referrals.domain.ReferralGuidance
 import dev.mathvicente.referrals.domain.ReferralStatus
 
 /** Os 3 estados do detalhe (UI-002). */
-sealed interface ReferralDetailUiState {
+internal sealed interface ReferralDetailUiState {
     data object Loading : ReferralDetailUiState
     data object NotFound : ReferralDetailUiState
 
@@ -18,7 +18,7 @@ sealed interface ReferralDetailUiState {
  * Os dados do detalhe, já formatados (RF-31). [dateText] e [timeText] são a data e a hora locais;
  * a UI monta "{data} às {hora}". O texto da fase e o botão saem de [guidance] (RN-18, RN-19).
  */
-data class ReferralDetailUi(
+internal data class ReferralDetailUi(
     val name: String?,
     val status: ReferralStatus,
     val guidance: ReferralGuidance,

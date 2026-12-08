@@ -26,7 +26,7 @@ import dev.mathvicente.referrals.ui.referrals.ReferralsScreen
  * não tem seta (UI-001, Anatomia).
  */
 @Composable
-fun ReferralsNavHost(
+internal fun ReferralsNavHost(
     referralsViewModel: () -> ReferralsViewModel,
     referralDetailViewModel: (ReferralDetailRoute) -> ReferralDetailViewModel,
     navController: NavHostController = rememberNavController(),

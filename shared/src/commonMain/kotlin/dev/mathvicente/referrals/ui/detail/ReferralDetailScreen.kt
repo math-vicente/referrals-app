@@ -10,7 +10,7 @@ import dev.mathvicente.referrals.presentation.detail.ReferralDetailViewModel
  * a `resendLink()`. A UI nunca dispara evento de analytics: o ViewModel dispara. [onBack] volta à lista.
  */
 @Composable
-fun ReferralDetailScreen(viewModel: ReferralDetailViewModel, onBack: () -> Unit) {
+internal fun ReferralDetailScreen(viewModel: ReferralDetailViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReferralDetailContent(state = state, onBack = onBack, onResendLink = viewModel::resendLink)
 }

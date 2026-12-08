@@ -8,7 +8,7 @@ import kotlin.time.Instant
  * [product] é `null` quando o produto veio ausente ou em branco; a linha do produto some.
  * [createdAt] é um instante em UTC; a data local vem só de [ReferralCalendar] (RN-03).
  */
-data class Referral(
+internal data class Referral(
     val id: String,
     val name: String?,
     val product: String?,
