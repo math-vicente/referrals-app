@@ -13,7 +13,7 @@ Define o contrato do arquivo `statements.json`, a tolerância a dados ruins e o 
 | Campo | Tipo | Exemplo | Se vier ruim |
 |---|---|---|---|
 | `id` | texto | `"ind_001"` | ausente ou vazio: descarta o item. Repetido: mantém o primeiro |
-| `name` | texto | `"Gabrielle V"` | ausente ou vazio: "Nome não informado" |
+| `name` | texto | `"Gabrielle V"` | ausente ou vazio (só espaços conta como vazio): o mapper põe `null`, e a UI mostra "Nome não informado". Os espaços das pontas são removidos |
 | `product` | texto | `"T3 Ton Max"` | ausente ou vazio: a linha do produto some |
 | `channel` | texto | `REFERRAL_LINK`, `READY_DELIVERY`, `TON_IN_HAND` | outro valor ou ausente: `UNKNOWN` |
 | `paymentMethod` | texto | `BOLETO`, `CARD` | outro valor ou ausente: `UNKNOWN` |
@@ -41,7 +41,7 @@ Define o contrato do arquivo `statements.json`, a tolerância a dados ruins e o 
 ## Modelo de domínio
 | Tipo | Campos |
 |---|---|
-| `Referral` | `id`, `name`, `product?`, `channel`, `paymentMethod`, `amount: Money`, `status`, `createdAt: Instant` |
+| `Referral` | `id`, `name?`, `product?`, `channel`, `paymentMethod`, `amount: Money`, `status`, `createdAt: Instant` |
 | `Money` | `cents: Long`, com `plus` e `ZERO` |
 | `ReferralStatus` · `ReferralChannel` · `PaymentMethod` | enums com `UNKNOWN` |
 | `StatusFilter` | `All` ou `Only(status)`; `UNKNOWN` nunca é opção |

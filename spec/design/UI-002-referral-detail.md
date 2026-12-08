@@ -37,7 +37,7 @@ Define a anatomia, os estados, os textos pt-BR e a acessibilidade do detalhe da 
 | data e hora | {data curta} às {hora curta}, pelo locale (pt-BR: "12/03/2026 às 11:42") |
 | bloco da fase | Em que fase está · os textos da RN-18, um por status |
 | ação | Reenviar link ao cliente |
-| mensagem ao cliente | Oi, {primeiro nome}! Segue o link para concluir sua contratação: {link} |
+| mensagem ao cliente | Oi, {primeiro nome}! Segue o link para concluir sua contratação: {link} · sem nome: Oi! Segue o link para concluir sua contratação: {link} |
 | não encontrado | Não encontramos esta indicação. · Voltar para a lista |
 
 Os rótulos de status, canal, forma de pagamento e valor oculto são os da UI-001.

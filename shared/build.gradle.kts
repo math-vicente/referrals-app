@@ -77,9 +77,11 @@ dependencies {
 }
 
 // Os testes de UI (pacote `ui`) precisam de um dispositivo: rodam no emulador e no simulador iOS (ADR-0004).
+// O teste do arquivo real lê `Res.readBytes`, que no Android só acha o recurso no dispositivo.
 tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
     filter {
         excludeTestsMatching("dev.mathvicente.referrals.ui.*")
+        excludeTestsMatching("dev.mathvicente.referrals.data.StatementsFileTest")
         isFailOnNoMatchingTests = false
     }
 }
